@@ -51,9 +51,12 @@ struct SettingsValues: Codable, Equatable {
         restoreWindows = try container.decode(Bool.self, forKey: .restoreWindows)
         largeDocumentKB = try container.decode(Int.self, forKey: .largeDocumentKB)
         appearance = try container.decode(String.self, forKey: .appearance)
-        lightTheme = try container.decodeIfPresent(String.self, forKey: .lightTheme) ?? "github-light"
-        darkTheme = try container.decodeIfPresent(String.self, forKey: .darkTheme) ?? "github-dark"
         render = try container.decode(RenderPreferences.self, forKey: .render)
+        let legacyTheme = render.theme
+        let decodedLightTheme = try container.decodeIfPresent(String.self, forKey: .lightTheme)
+        let decodedDarkTheme = try container.decodeIfPresent(String.self, forKey: .darkTheme)
+        lightTheme = decodedLightTheme ?? (Self.lightThemes.contains(legacyTheme) ? legacyTheme : "github-light")
+        darkTheme = decodedDarkTheme ?? (Self.darkThemes.contains(legacyTheme) ? legacyTheme : "github-dark")
         export = try container.decode(ExportOptions.self, forKey: .export)
         revealExport = try container.decode(Bool.self, forKey: .revealExport)
         printMargin = try container.decodeIfPresent(Double.self, forKey: .printMargin)

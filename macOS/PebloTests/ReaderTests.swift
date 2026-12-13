@@ -662,7 +662,7 @@ final class ReaderTests: XCTestCase {
         values.restoreWindows = false
         values.largeDocumentKB = 2048
         values.appearance = "Dark"
-        values.render.theme = "legacy-theme"
+        values.render.theme = "dracula"
         values.render.zoom = 1.25
         values.render.contentWidth = nil
         values.render.bodyFont = "Avenir Next"
@@ -698,7 +698,8 @@ final class ReaderTests: XCTestCase {
         XCTAssertEqual(restored.revealExport, values.revealExport)
         XCTAssertEqual(restored.printMargin, values.printMargin)
         XCTAssertEqual(restored.lightTheme, "github-light")
-        XCTAssertEqual(restored.darkTheme, "github-dark")
+        XCTAssertEqual(restored.darkTheme, "dracula")
+        XCTAssertEqual(restored.resolved(dark: true, zoom: nil).theme, "dracula")
     }
 }
 @MainActor
