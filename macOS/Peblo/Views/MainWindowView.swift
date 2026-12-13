@@ -94,7 +94,38 @@ struct MainWindowView: View {
     }
 }
 
-extension TocItem { fileprivate var branches: [TocItem]? { children.isEmpty ? nil : children } }
+private struct OutlineRow: View {
+    @ObservedObject var tab: ReaderTab
+    let item: TocItem
+
+    var body: some View {
+        if item.children.isEmpty {
+            label
+        } else {
+            DisclosureGroup(
+                isExpanded: Binding(
+                    get: { tab.isOutlineExpanded(item.slug) },
+                    set: { tab.setOutlineExpanded($0, for: item.slug) }
+                )
+            ) {
+                ForEach(item.children, id: \.slug) { child in
+                    OutlineRow(tab: tab, item: child)
+                }
+            } label: {
+                label
+            }
+            .accessibilityIdentifier("outline-disclosure-" + item.slug)
+        }
+    }
+
+    private var label: some View {
+        Button(item.title) { tab.reader.send(.scrollToHeading(.init(slug: item.slug))) }
+            .buttonStyle(.plain)
+            .foregroundStyle(tab.heading == item.slug ? Color.accentColor : Color.primary)
+            .accessibilityIdentifier("outline-label-" + item.slug)
+    }
+}
+
 struct SidebarView: View {
     @ObservedObject var tab: ReaderTab
     var body: some View {
@@ -142,10 +173,10 @@ struct SidebarView: View {
                     }
                 }
             } else {
-                List(tab.toc, id: \.slug, children: \.branches) { item in
-                    Button(item.title) { tab.reader.send(.scrollToHeading(.init(slug: item.slug))) }
-                        .buttonStyle(.plain).foregroundStyle(
-                            tab.heading == item.slug ? Color.accentColor : Color.primary)
+                List {
+                    ForEach(tab.toc, id: \.slug) { item in
+                        OutlineRow(tab: tab, item: item)
+                    }
                 }
             }
         }.background(.regularMaterial)
