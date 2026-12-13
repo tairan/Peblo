@@ -42,6 +42,8 @@ struct SettingsValues: Codable, Equatable {
         case printMargin
     }
 
+    init() {}
+
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         language = try container.decode(String.self, forKey: .language)
