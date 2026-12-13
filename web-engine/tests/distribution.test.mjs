@@ -20,6 +20,15 @@ function crc32(buffer) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
+function pngChunk(type, data = Buffer.alloc(0)) {
+  const typeBytes = Buffer.from(type, 'ascii');
+  const header = Buffer.alloc(4);
+  header.writeUInt32BE(data.length, 0);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(Buffer.concat([typeBytes, data])), 0);
+  return Buffer.concat([header, typeBytes, data, crc]);
+}
+
 function parsePng(png) {
   if (png.length < PNG_SIGNATURE.length || !png.subarray(0, 8).equals(PNG_SIGNATURE)) {
     throw new Error('invalid PNG signature');
@@ -34,6 +43,10 @@ function parsePng(png) {
     const typeBytes = png.subarray(offset + 4, offset + 8);
     const type = typeBytes.toString('ascii');
     if (!/^[A-Za-z]{4}$/.test(type)) throw new Error('invalid PNG chunk type');
+    if (type.charCodeAt(2) >= 97) throw new Error('PNG chunk has a set reserved bit');
+    if (type.charCodeAt(0) < 97 && !['IHDR', 'PLTE', 'IDAT', 'IEND'].includes(type)) {
+      throw new Error(`unknown critical PNG chunk ${type}`);
+    }
     const end = offset + 12 + length;
     if (end > png.length) throw new Error('truncated PNG chunk');
     const chunkData = png.subarray(offset + 8, offset + 8 + length);
@@ -91,6 +104,10 @@ it('provides the checked-in RGBA source and every required macOS icon asset', ()
   );
   expect(parsePng(sourcePng)).toEqual([1254, 1254, 8, 6, 0, 0, 0]);
 
+  const rootCatalog = '../macOS/Peblo/Resources/Assets.xcassets';
+  expect(JSON.parse(fs.readFileSync(path.join(rootCatalog, 'Contents.json'), 'utf8'))).toEqual({
+    info: { author: 'xcode', version: 1 },
+  });
   const { images } = JSON.parse(fs.readFileSync(path.join(catalog, 'Contents.json'), 'utf8'));
   const expected = [];
   for (const size of [16, 32, 128, 256, 512]) for (const scale of [1, 2]) {
@@ -116,4 +133,13 @@ it('rejects truncated and corrupt PNG chunks', () => {
   const corrupt = Buffer.from(source);
   corrupt[29] ^= 1;
   expect(() => parsePng(corrupt)).toThrow(/CRC/);
+});
+
+it('rejects reserved-bit and unknown critical PNG chunks', () => {
+  const source = fs.readFileSync('../scripts/app-icon-source.png');
+  const firstChunkEnd = 8 + 12 + source.readUInt32BE(8);
+  const reservedBit = Buffer.concat([source.subarray(0, firstChunkEnd), pngChunk('ABcD'), source.subarray(firstChunkEnd)]);
+  expect(() => parsePng(reservedBit)).toThrow(/reserved bit/);
+  const unknownCritical = Buffer.concat([source.subarray(0, firstChunkEnd), pngChunk('ABCD'), source.subarray(firstChunkEnd)]);
+  expect(() => parsePng(unknownCritical)).toThrow(/unknown critical/);
 });

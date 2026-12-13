@@ -26,7 +26,13 @@ def write_catalog(catalog, icons):
 
 def build_catalog(scratch_root):
     scratch_catalog = scratch_root / 'Assets.xcassets'
+    if CATALOG.exists():
+        shutil.copytree(CATALOG, scratch_catalog)
+    else:
+        scratch_catalog.mkdir(parents=True)
     scratch_icons = scratch_catalog / 'AppIcon.appiconset'
+    if scratch_icons.exists():
+        shutil.rmtree(scratch_icons)
     write_catalog(scratch_catalog, scratch_icons)
     master = scratch_root / 'master.png'
     shutil.copyfile(SOURCE, master)
@@ -37,12 +43,13 @@ def build_catalog(scratch_root):
             check=True,
             stdout=subprocess.DEVNULL,
         )
-    verify_catalog(scratch_icons)
+    verify_catalog(scratch_catalog)
     return scratch_catalog, scratch_icons
 
 
-def compare_catalog(expected_icons):
-    verify_catalog(ICONS)
+def compare_catalog(expected_catalog):
+    verify_catalog(CATALOG)
+    expected_icons = expected_catalog / 'AppIcon.appiconset'
     for image in expected_images():
         current = ICONS / image['filename']
         expected = expected_icons / image['filename']
@@ -54,33 +61,49 @@ def compare_catalog(expected_icons):
 
 def check():
     verify_source(SOURCE)
-    with tempfile.TemporaryDirectory(prefix='.app-icon-check.', dir=CATALOG.parent) as scratch:
-        _, scratch_icons = build_catalog(Path(scratch))
-        compare_catalog(scratch_icons)
+    with tempfile.TemporaryDirectory(prefix='.app-icon-check.') as scratch:
+        scratch_catalog, _ = build_catalog(Path(scratch))
+        compare_catalog(scratch_catalog)
 
 
-def replace_icons(scratch_icons, scratch_catalog):
-    CATALOG.mkdir(parents=True, exist_ok=True)
-    os.replace(scratch_catalog / 'Contents.json', CATALOG / 'Contents.json')
+def reserve_backup_path():
+    file_descriptor, path = tempfile.mkstemp(prefix='.Assets.xcassets.backup.', dir=CATALOG.parent)
+    os.close(file_descriptor)
+    os.unlink(path)
+    return Path(path)
+
+
+def replace_icons(_scratch_icons, scratch_catalog):
+    verify_catalog(scratch_catalog)
+    CATALOG.parent.mkdir(parents=True, exist_ok=True)
     backup = None
+    if CATALOG.exists():
+        backup = reserve_backup_path()
+        os.replace(CATALOG, backup)
     try:
-        if ICONS.exists():
-            backup = Path(tempfile.mkdtemp(prefix='.AppIcon.backup.', dir=CATALOG))
-            backup.rmdir()
-            ICONS.rename(backup)
-        scratch_icons.rename(ICONS)
-    except BaseException:
-        if backup is not None and backup.exists() and not ICONS.exists():
-            backup.rename(ICONS)
+        os.replace(scratch_catalog, CATALOG)
+    except BaseException as replacement_error:
+        if backup is not None:
+            try:
+                os.replace(backup, CATALOG)
+            except BaseException as restore_error:
+                raise RuntimeError(
+                    f'Could not install generated icon catalog or restore backup {backup}: {restore_error}'
+                ) from replacement_error
         raise
     if backup is not None:
-        shutil.rmtree(backup)
+        try:
+            shutil.rmtree(backup)
+        except BaseException as cleanup_error:
+            raise RuntimeError(
+                f'Generated icon catalog is active, but old catalog backup was retained at {backup}: {cleanup_error}'
+            ) from cleanup_error
 
 
 def generate():
     verify_source(SOURCE)
-    CATALOG.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='.app-icon-generation.', dir=CATALOG.parent) as scratch:
+    CATALOG.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='.app-icon-generation.') as scratch:
         scratch_catalog, scratch_icons = build_catalog(Path(scratch))
         replace_icons(scratch_icons, scratch_catalog)
 

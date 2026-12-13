@@ -10,6 +10,7 @@ SOURCE_SHA256 = '68f698e857dacbae259ea8daeb98f7657b28d615d53d3b5b610f0413eaf90cb
 SOURCE_SIZE = (1254, 1254)
 ICON_SIZES = (16, 32, 128, 256, 512)
 PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
+KNOWN_CRITICAL_CHUNKS = {b'IHDR', b'PLTE', b'IDAT', b'IEND'}
 INFO = {'author': 'xcode', 'version': 1}
 
 
@@ -42,6 +43,10 @@ def parse_png(path):
         chunk_type = data[offset + 4:offset + 8]
         if not all(byte in b'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz' for byte in chunk_type):
             raise ValueError(f'{path} has an invalid PNG chunk type')
+        if chunk_type[2] & 0x20:
+            raise ValueError(f'{path} has a PNG chunk with a set reserved bit')
+        if not chunk_type[0] & 0x20 and chunk_type not in KNOWN_CRITICAL_CHUNKS:
+            raise ValueError(f'{path} has an unknown critical PNG chunk {chunk_type.decode("ascii")}')
         chunk_end = offset + 12 + length
         if chunk_end > len(data):
             raise ValueError(f'{path} has a truncated PNG chunk')
@@ -96,7 +101,7 @@ def verify_source(source):
         raise ValueError(f'{source} has unsupported PNG encoding')
 
 
-def verify_catalog(icons):
+def verify_icon_set(icons):
     images = expected_images()
     contents_path = icons / 'Contents.json'
     try:
@@ -123,16 +128,27 @@ def verify_catalog(icons):
             raise ValueError(f'{path} must be 8-bit RGBA (color type 6)')
 
 
-def verify(source, icons):
+def verify_catalog(catalog):
+    contents_path = catalog / 'Contents.json'
+    try:
+        contents = json.loads(contents_path.read_text())
+    except (FileNotFoundError, json.JSONDecodeError) as error:
+        raise ValueError(f'Invalid asset catalog {contents_path}: {error}') from error
+    if contents != {'info': INFO}:
+        raise ValueError(f'{contents_path} does not contain the required asset catalog metadata')
+    verify_icon_set(catalog / 'AppIcon.appiconset')
+
+
+def verify(source, catalog):
     verify_source(source)
-    verify_catalog(icons)
+    verify_catalog(catalog)
 
 
 def main():
     root = Path(__file__).resolve().parents[1]
     source = root / 'scripts/app-icon-source.png'
-    icons = root / 'macOS/Peblo/Resources/Assets.xcassets/AppIcon.appiconset'
-    verify(source, icons)
+    catalog = root / 'macOS/Peblo/Resources/Assets.xcassets'
+    verify(source, catalog)
     print('App icon source and 10 derived assets are valid')
 
 
