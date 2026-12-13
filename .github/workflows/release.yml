@@ -56,6 +56,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "RELEASE_VERSION=$version" >> "$GITHUB_ENV"
           echo "developer_id=$HAS_DEVELOPER_ID" >> "$GITHUB_OUTPUT"
+      - run: make verify-app-icon
       - uses: ./.github/actions/setup-build
       - uses: ./.github/actions/setup-webkit
       - run: node scripts/generate-large-fixture.mjs

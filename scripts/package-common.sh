@@ -7,6 +7,7 @@ skip_web=false
 fail() { echo "$*" >&2; exit 1; }
 
 prepare_package() {
+    python3 -B scripts/generate-app-icon.py --check
     python3 scripts/release-version.py "$version" "$build_number"
     if [[ $skip_web == false ]]; then scripts/build-web.sh; fi
     node scripts/audit-licenses.mjs
