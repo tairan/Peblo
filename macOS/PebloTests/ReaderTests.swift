@@ -23,6 +23,84 @@ final class ReaderTests: XCTestCase {
     private func fixture(_ name: String) -> URL {
         Bundle(for: ReaderTests.self).resourceURL!.appendingPathComponent(name)
     }
+    private func chain(_ count: Int, start: Int = 0) -> TocItem {
+        precondition(count > 0)
+        let child = count == 1 ? [] : [chain(count - 1, start: start + 1)]
+        return TocItem(slug: "heading-\(start)", title: "Heading \(start)", level: start + 1, children: child)
+    }
+    func testOutlineDisclosureDefaultsToExpandedForSmallDocuments() {
+        let items = [
+            TocItem(slug: "one", title: "One", level: 1, children: [
+                TocItem(slug: "two", title: "Two", level: 2, children: [
+                    TocItem(slug: "three", title: "Three", level: 3)
+                ])
+            ])
+        ]
+        let state = OutlineDisclosureState(items: items)
+        XCTAssertTrue(state.isExpanded("one"))
+        XCTAssertTrue(state.isExpanded("two"))
+        XCTAssertFalse(state.isExpanded("three"))
+    }
+    func testOutlineDisclosureDefaultsToFirstLevelForLargeDocuments() {
+        let items = [TocItem(slug: "root", title: "Root", level: 1, children: [chain(200, start: 1)])]
+        let state = OutlineDisclosureState(items: items)
+        XCTAssertEqual(OutlineDisclosureState.largeDocumentNodeThreshold, 200)
+        XCTAssertTrue(state.isExpanded("root"))
+        XCTAssertFalse(state.isExpanded("heading-1"))
+    }
+    func testOutlineDisclosureHotUpdatePreservesSelectionAndRemovesMissingBranches() {
+        let initial = [
+            TocItem(slug: "keep", title: "Keep", level: 1, children: [
+                TocItem(slug: "child", title: "Child", level: 2, children: [TocItem(slug: "leaf", title: "Leaf", level: 3)])
+            ]),
+            TocItem(slug: "remove", title: "Remove", level: 1, children: [TocItem(slug: "old", title: "Old", level: 2)])
+        ]
+        var state = OutlineDisclosureState(items: initial)
+        state.setExpanded(false, for: "keep")
+        state.setExpanded(false, for: "remove")
+        state.setExpanded(true, for: "child")
+        state.setExpanded(true, for: "leaf")
+        let updated = [
+            TocItem(slug: "keep", title: "Keep", level: 1, children: [
+                TocItem(slug: "child", title: "Child", level: 2, children: [TocItem(slug: "leaf", title: "Leaf", level: 3)])
+            ]),
+            TocItem(slug: "new", title: "New", level: 1, children: [TocItem(slug: "fresh", title: "Fresh", level: 2)])
+        ]
+        state.update(with: updated)
+        XCTAssertFalse(state.isExpanded("keep"))
+        XCTAssertTrue(state.isExpanded("child"))
+        XCTAssertFalse(state.isExpanded("remove"))
+        XCTAssertFalse(state.isExpanded("new"))
+        state.setExpanded(true, for: "leaf")
+        XCTAssertFalse(state.isExpanded("leaf"))
+    }
+    func testOutlineDisclosureResetReinitializesDefaults() {
+        let items = [TocItem(slug: "root", title: "Root", level: 1, children: [TocItem(slug: "child", title: "Child", level: 2)])]
+        var state = OutlineDisclosureState(items: items)
+        state.setExpanded(false, for: "root")
+        state.reset()
+        state.reset(with: items)
+        XCTAssertTrue(state.isExpanded("root"))
+    }
+    func testReaderTabResetsOutlineDefaultsWhenDocumentChanges() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let first = folder.appendingPathComponent("first.md")
+        let second = folder.appendingPathComponent("second.md")
+        try "# First\n\n## Child\n\n### Leaf".write(to: first, atomically: true, encoding: .utf8)
+        try "# Second\n\n## Child\n\n### Leaf".write(to: second, atomically: true, encoding: .utf8)
+        try await withReader { tab in
+            tab.openSelected(first)
+            try await waitFor("initial outline") { !tab.toc.isEmpty && tab.file == first }
+            tab.setOutlineExpanded(false, for: "first")
+            XCTAssertFalse(tab.isOutlineExpanded("first"))
+            tab.openSelected(second)
+            try await waitFor("outline after document switch") { !tab.toc.isEmpty && tab.file == second }
+            XCTAssertTrue(tab.isOutlineExpanded("second"))
+            XCTAssertTrue(tab.isOutlineExpanded("child"))
+        }
+    }
     private func withReader(notes: AnnotationStore? = nil, _ body: (ReaderTab) async throws -> Void) async throws {
         let suite = "Peblo.tests." + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!

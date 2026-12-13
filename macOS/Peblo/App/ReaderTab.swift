@@ -2,6 +2,73 @@ import AppKit
 import Combine
 import PebloCore
 
+struct OutlineDisclosureState {
+    // A document with more than 200 TOC nodes opens only its first-level branches by default.
+    static let largeDocumentNodeThreshold = 200
+
+    private(set) var expandedSlugs = Set<String>()
+    private var branchSlugs = Set<String>()
+    private var initialized = false
+
+    init(items: [TocItem] = []) {
+        if !items.isEmpty { reset(with: items) }
+    }
+
+    mutating func reset() {
+        expandedSlugs.removeAll()
+        branchSlugs.removeAll()
+        initialized = false
+    }
+
+    mutating func reset(with items: [TocItem]) {
+        branchSlugs = Self.branchSlugs(in: items)
+        expandedSlugs = Self.defaultExpandedSlugs(in: items)
+        initialized = true
+    }
+
+    mutating func update(with items: [TocItem]) {
+        if !initialized {
+            reset(with: items)
+            return
+        }
+        let nextBranchSlugs = Self.branchSlugs(in: items)
+        expandedSlugs.formIntersection(nextBranchSlugs)
+        branchSlugs = nextBranchSlugs
+    }
+
+    func isExpanded(_ slug: String) -> Bool {
+        expandedSlugs.contains(slug)
+    }
+
+    mutating func setExpanded(_ expanded: Bool, for slug: String) {
+        guard branchSlugs.contains(slug) else { return }
+        if expanded { expandedSlugs.insert(slug) } else { expandedSlugs.remove(slug) }
+    }
+
+    mutating func toggle(_ slug: String) {
+        guard branchSlugs.contains(slug) else { return }
+        setExpanded(!expandedSlugs.contains(slug), for: slug)
+    }
+
+    private static func branchSlugs(in items: [TocItem]) -> Set<String> {
+        Set(items.flatMap { item in
+            item.children.isEmpty ? [] : [item.slug] + branchSlugs(in: item.children)
+        })
+    }
+
+    private static func defaultExpandedSlugs(in items: [TocItem]) -> Set<String> {
+        let count = items.reduce(into: 0) { result, item in result += 1 + nodeCount(in: item.children) }
+        if count > largeDocumentNodeThreshold {
+            return Set(items.filter { !$0.children.isEmpty }.map(\.slug))
+        }
+        return branchSlugs(in: items)
+    }
+
+    private static func nodeCount(in items: [TocItem]) -> Int {
+        items.reduce(into: 0) { result, item in result += 1 + nodeCount(in: item.children) }
+    }
+}
+
 @MainActor
 final class ReaderTab: ObservableObject {
     let vault: SandboxVault
@@ -23,7 +90,9 @@ final class ReaderTab: ObservableObject {
     @Published var sidebar = "Files"
     @Published var sidebarVisible = true
     @Published var toc: [TocItem] = []
+    @Published private(set) var outlineDisclosure = OutlineDisclosureState()
     @Published var heading = ""
+
     @Published var hasSlidev = false
     private var enteredFullScreen = false
     @Published var mode = ViewMode.rendered {
@@ -208,6 +277,22 @@ final class ReaderTab: ObservableObject {
         resetView()
         changed?()
     }
+    func isOutlineExpanded(_ slug: String) -> Bool {
+        outlineDisclosure.isExpanded(slug)
+    }
+
+    func setOutlineExpanded(_ expanded: Bool, for slug: String) {
+        var disclosure = outlineDisclosure
+        disclosure.setExpanded(expanded, for: slug)
+        outlineDisclosure = disclosure
+    }
+
+    func toggleOutline(_ slug: String) {
+        var disclosure = outlineDisclosure
+        disclosure.toggle(slug)
+        outlineDisclosure = disclosure
+    }
+
     private func resetView() {
         reader.documentID = document?.docId
         missingFolder = nil
@@ -216,6 +301,7 @@ final class ReaderTab: ObservableObject {
         removed = false
         heading = ""
         toc = []
+        outlineDisclosure = OutlineDisclosureState()
         hasSlidev = false
         mode = .rendered
         closeSearch()
@@ -334,6 +420,9 @@ final class ReaderTab: ObservableObject {
             render()
         case .tocUpdated(let update):
             toc = update.items
+            var disclosure = outlineDisclosure
+            disclosure.update(with: update.items)
+            outlineDisclosure = disclosure
             hasSlidev = update.hasSlidev
         case .activeHeadingChanged(let value): heading = value.slug
         case .viewModeChanged(let value): if mode != value.mode { mode = value.mode }

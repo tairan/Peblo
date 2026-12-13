@@ -29,7 +29,7 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(element.waitForExistence(timeout: 8), "Missing \(element)\n\(app.debugDescription)", file: file, line: line)
     }
     private func containing(_ text: String, in root: XCUIElement, type: XCUIElement.ElementType = .staticText) -> XCUIElement {
-        root.descendants(matching: type).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@ OR title CONTAINS %@", text, text, text)).firstMatch
+        root.descendants(matching: type).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
     private func fixture(_ name: String) throws -> URL {
         let url = work.appendingPathComponent(name)
@@ -177,8 +177,10 @@ final class LaunchTests: XCTestCase {
         visible(containing("Editorial handbook", in: web))
         app.typeKey("1", modifierFlags: .command)
         app.typeKey("2", modifierFlags: .command)
-        let heading = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Editorial handbook' OR title BEGINSWITH 'Editorial handbook' ")).firstMatch
-        visible(heading)
+        visible(app.buttons["outline-label-editorial-handbook"].firstMatch)
+        visible(app.buttons["outline-label-drafts"].firstMatch)
+        visible(app.buttons["outline-label-structure"].firstMatch)
+        let heading = app.buttons["outline-label-editorial-handbook"].firstMatch
         heading.click()
         app.typeKey("f", modifierFlags: .command)
         let field = app.textFields["Find in document"].firstMatch
