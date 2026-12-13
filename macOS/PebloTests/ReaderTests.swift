@@ -48,18 +48,49 @@ final class ReaderTests: XCTestCase {
         XCTAssertTrue(state.isExpanded("root"))
         XCTAssertFalse(state.isExpanded("heading-1"))
     }
+    func testOutlineDisclosureEmptyUpdateUsesDefaultsForNextSmallDocument() {
+        let items = [
+            TocItem(slug: "root", title: "Root", level: 1, children: [
+                TocItem(slug: "child", title: "Child", level: 2, children: [
+                    TocItem(slug: "leaf", title: "Leaf", level: 3)
+                ])
+            ])
+        ]
+        var state = OutlineDisclosureState()
+        state.update(with: [])
+        state.update(with: items)
+        XCTAssertTrue(state.isExpanded("root"))
+        XCTAssertTrue(state.isExpanded("child"))
+    }
+    func testOutlineDisclosureEmptyUpdateResetsPreviousExpansionState() {
+        let items = [
+            TocItem(slug: "root", title: "Root", level: 1, children: [
+                TocItem(slug: "child", title: "Child", level: 2, children: [TocItem(slug: "leaf", title: "Leaf", level: 3)])
+            ])
+        ]
+        var state = OutlineDisclosureState(items: items)
+        state.setExpanded(false, for: "root")
+        state.setExpanded(false, for: "child")
+        state.update(with: [])
+        XCTAssertFalse(state.isExpanded("root"))
+        state.update(with: items)
+        XCTAssertTrue(state.isExpanded("root"))
+        XCTAssertTrue(state.isExpanded("child"))
+    }
     func testOutlineDisclosureHotUpdatePreservesSelectionAndRemovesMissingBranches() {
         let initial = [
             TocItem(slug: "keep", title: "Keep", level: 1, children: [
                 TocItem(slug: "child", title: "Child", level: 2, children: [TocItem(slug: "leaf", title: "Leaf", level: 3)])
             ]),
-            TocItem(slug: "remove", title: "Remove", level: 1, children: [TocItem(slug: "old", title: "Old", level: 2)])
+            TocItem(slug: "remove", title: "Remove", level: 1, children: [
+                TocItem(slug: "old", title: "Old", level: 2, children: [TocItem(slug: "older", title: "Older", level: 3)])
+            ])
         ]
         var state = OutlineDisclosureState(items: initial)
         state.setExpanded(false, for: "keep")
-        state.setExpanded(false, for: "remove")
+        state.setExpanded(true, for: "remove")
+        state.setExpanded(true, for: "old")
         state.setExpanded(true, for: "child")
-        state.setExpanded(true, for: "leaf")
         let updated = [
             TocItem(slug: "keep", title: "Keep", level: 1, children: [
                 TocItem(slug: "child", title: "Child", level: 2, children: [TocItem(slug: "leaf", title: "Leaf", level: 3)])
@@ -70,6 +101,7 @@ final class ReaderTests: XCTestCase {
         XCTAssertFalse(state.isExpanded("keep"))
         XCTAssertTrue(state.isExpanded("child"))
         XCTAssertFalse(state.isExpanded("remove"))
+        XCTAssertFalse(state.isExpanded("old"))
         XCTAssertFalse(state.isExpanded("new"))
         state.setExpanded(true, for: "leaf")
         XCTAssertFalse(state.isExpanded("leaf"))

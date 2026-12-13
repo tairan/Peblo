@@ -21,12 +21,20 @@ struct OutlineDisclosureState {
     }
 
     mutating func reset(with items: [TocItem]) {
+        guard !items.isEmpty else {
+            reset()
+            return
+        }
         branchSlugs = Self.branchSlugs(in: items)
         expandedSlugs = Self.defaultExpandedSlugs(in: items)
         initialized = true
     }
 
     mutating func update(with items: [TocItem]) {
+        if items.isEmpty {
+            reset()
+            return
+        }
         if !initialized {
             reset(with: items)
             return
