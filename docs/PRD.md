@@ -1,4 +1,6 @@
-# iViewer (macOS) v1.0 产品需求与范围文档（PRD）
+# Peblo (macOS) v1.0 产品需求与范围文档（PRD）
+
+macOS 应用显示名称为 `Peblo`，App Store 主名称为 `Peblo - Markdown Viewer`，主应用 Bundle ID 为 `com.chieworks.app.peblo`。
 
 > **文档状态**：v1.0 基线版（全量一次性交付，不设后续演进版本）  
 > **参考底座**：[markdown-viewer/markdown-viewer-extension](https://github.com/markdown-viewer/markdown-viewer-extension)  
@@ -40,7 +42,7 @@
 - ❌ **不做云账号、云同步与任何服务端**：严守 100% Local-First，无登录、无云存储、无分析埋点/遥测。
 - ❌ **不做知识库管理**：不做标签体系、双向链接图谱、数据库视图、全盘索引。
 - ❌ **不做远程 URL 加载与第三方插件市场**：禁止运行时从远程加载脚本或未审计扩展（严格符合 App Store 安全与离线承诺）。
-- ❌ **不内置自动写入 `/usr/local/bin` 的 CLI 安装器**：沙盒环境无系统目录写权限，改为在设置页提供标准 `open -a iViewer` Shell Alias 复制指引。
+- ❌ **不内置自动写入 `/usr/local/bin` 的 CLI 安装器**：沙盒环境无系统目录写权限，改为在设置页提供标准 `open -a Peblo` Shell Alias 复制指引。
 
 ---
 
@@ -248,7 +250,7 @@
 #### 7.1 Finder Quick Look Preview Extension
 - 作为独立 App Extension Target 随主应用一同打包安装，注册对应 Markdown UTI 类型。
 - 用户在 Finder 中选中任意 `.md` 文件按空格键，**无需打开主应用**即可直接预览排版美观的 Markdown（支持基础 GFM、表格、代码高亮、公式与系统深浅色自适应）。
-- 严格遵循 macOS Quick Look 进程内存与渲染时长上限，超长文档自动优雅截断并提示「在 iViewer 中打开完整文档」。
+- 严格遵循 macOS Quick Look 进程内存与渲染时长上限，超长文档自动优雅截断并提示「在 Peblo 中打开完整文档」。
 
 #### 7.2 剪贴板即刻预览
 - 支持 `Cmd+Shift+V` 或菜单「文件 → 从剪贴板预览」，立即在新标签页渲染剪贴板内的 Markdown 文本。
@@ -256,7 +258,7 @@
 
 #### 7.3 外部编辑器联动与终端唤起指引
 - 工具栏/右键提供「在 Finder 中显示」与「用外部应用打开」（调用系统默认或用户已安装的代码编辑器）。
-- 设置页提供 macOS 合规终端唤起命令一键复制（如 `alias iviewer='open -a iViewer'`），不触碰沙盒权限红线。
+- 设置页提供 macOS 合规终端唤起命令一键复制（如 `alias peblo='open -a Peblo'`），不触碰沙盒权限红线。
 
 ---
 
@@ -274,16 +276,16 @@
 ## 5. 原生技术架构与桥接设计建议
 
 ### 5.1 工程目标结构
-- **Target 1：`iViewer.app`**（Swift 5.9+ / SwiftUI + AppKit 混合架构）
+- **Target 1：`Peblo.app`**（Swift 5.9+ / SwiftUI + AppKit 混合架构）
   - AppKit 负责 `NSWindow` 原生标签页、`NSDocumentController` 最近文档、Proxy Icon、`NSSavePanel`/`NSOpenPanel`、`NSPrintOperation`、`FSEvents` 监听。
   - SwiftUI 负责导航栏、工具栏、大纲/文件树侧栏、批注抽屉、偏好设置、Lightbox 控制条。
   - `WKWebView` 作为沙盒隔离的渲染引擎容器，加载打包在 `Bundle.main` 内的离线 Web Bundle。
-- **Target 2：`iViewerQuickLook.appex`**（`QLPreviewProvider`）
+- **Target 2：`PebloQuickLook.appex`**（`QLPreviewProvider`）
   - 共享核心轻量渲染 Bundle，确保 Finder 空格预览内存占用低且毫秒级响应。
 
 ### 5.2 Native ↔ Web 桥接安全规范
-- **自定义协议加载本地资源**：通过 `WKURLSchemeHandler` 注册 `iviewer-local://`，将已通过沙盒校验的本地图片/SVG 流式返回给 WebView，彻底规避 `file://` 同源限制且杜绝越权文件读取。
-- **严格 CSP 策略**：`default-src 'self' iviewer-local: data: blob:; connect-src 'none';`，从浏览器内核层保证零外网请求。
+- **自定义协议加载本地资源**：通过 `WKURLSchemeHandler` 注册 `peblo-local://`，将已通过沙盒校验的本地图片/SVG 流式返回给 WebView，彻底规避 `file://` 同源限制且杜绝越权文件读取。
+- **严格 CSP 策略**：`default-src 'self' peblo-local: data: blob:; connect-src 'none';`，从浏览器内核层保证零外网请求。
 - **结构化消息通道**：通过 `WKScriptMessageHandler` 实现双向通信：
   - `Native → Web`：推送 Markdown 源码、主题配置、排版参数、搜索指令、导出请求、热更新信号。
   - `Web → Native`：回传大纲 TOC 树、渲染完成/高度/滚动位置、缺失本地资源路径（触发沙盒授权 Banner）、点击链接/Lightbox 事件、`.docx` 二进制数据流（交由 Swift 落盘保存）。

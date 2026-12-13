@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 .PHONY: help bootstrap web build build-dev test test-web test-native test-ui audit package-dmg package-dmg-dev package-mas-dry-run package-mas clean
 
-XCODE = xcodebuild -project macOS/iViewer.xcodeproj -scheme iViewer -configuration Debug -derivedDataPath build/dd -destination 'platform=macOS'
+XCODE = xcodebuild -project macOS/Peblo.xcodeproj -scheme Peblo -configuration Debug -derivedDataPath build/dd -destination 'platform=macOS'
 ADHOC = CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=
 SIGN_MODE ?= adhoc
 
@@ -30,11 +30,11 @@ test-web: web
 	pnpm --dir web-engine run test:e2e
 
 test-native: web
-	cd macOS/iViewerCore && swift test
-	$(XCODE) $(ADHOC) -parallel-testing-enabled NO test -only-testing:iViewerTests
+	cd macOS/PebloCore && swift test
+	$(XCODE) $(ADHOC) -parallel-testing-enabled NO test -only-testing:PebloTests
 
 test-ui: web
-	$(XCODE) $(ADHOC) -parallel-testing-enabled NO test -only-testing:iViewerUITests
+	$(XCODE) $(ADHOC) -parallel-testing-enabled NO test -only-testing:PebloUITests
 
 audit:
 	node scripts/audit-licenses.mjs
@@ -52,4 +52,4 @@ package-mas:
 	scripts/package-mas.sh
 
 clean:
-	rm -rf build dist-packages web-engine/dist web-engine/test-results web-engine/playwright-report macOS/iViewerCore/.build macOS/iViewer/Resources/WebApp macOS/iViewerQuickLook/Resources/QuickLook
+	rm -rf build dist-packages web-engine/dist web-engine/test-results web-engine/playwright-report macOS/PebloCore/.build macOS/Peblo/Resources/WebApp macOS/PebloQuickLook/Resources/QuickLook

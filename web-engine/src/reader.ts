@@ -46,10 +46,10 @@ export function attachReader(root: HTMLElement, transport: Transport = post) {
     remark = new Remark(root, send);
   const slides = new Slides(
     () => {
-      void window.__IVIEWER__.dispatch({ type: 'setViewMode', payload: { mode: 'slidev' } });
+      void window.__PEBLO__.dispatch({ type: 'setViewMode', payload: { mode: 'slidev' } });
     },
     () => {
-      void window.__IVIEWER__.dispatch({ type: 'setViewMode', payload: { mode: 'rendered' } });
+      void window.__PEBLO__.dispatch({ type: 'setViewMode', payload: { mode: 'rendered' } });
       send({ type: 'viewModeChanged', payload: { mode: 'rendered' } });
     },
   );
@@ -128,7 +128,7 @@ export function attachReader(root: HTMLElement, transport: Transport = post) {
     e.preventDefault();
     const href = link.getAttribute('href');
     if (!href) return;
-    if (href.startsWith('#') && (location.protocol !== 'iviewer-app:' || !doc.path)) {
+    if (href.startsWith('#') && (location.protocol !== 'peblo-app:' || !doc.path)) {
       document.getElementById(href.slice(1))?.scrollIntoView({ behavior: 'smooth' });
       return;
     }
@@ -309,6 +309,6 @@ export function attachReader(root: HTMLElement, transport: Transport = post) {
   );
   system.addEventListener('change', () => {
     if (prefs.theme === 'system')
-      void window.__IVIEWER__.dispatch({ type: 'setPreferences', payload: prefs });
+      void window.__PEBLO__.dispatch({ type: 'setPreferences', payload: prefs });
   });
 }

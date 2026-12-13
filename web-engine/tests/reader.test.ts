@@ -19,7 +19,7 @@ it('signals readiness and serializes typed native messages', async () => {
     dispatch = vi.fn();
   installBridge(dispatch, send);
   expect(send).toHaveBeenCalledWith({ type: 'ready' });
-  await window.__IVIEWER__.dispatch({ type: 'reloadLocalAssets' });
+  await window.__PEBLO__.dispatch({ type: 'reloadLocalAssets' });
   expect(dispatch).toHaveBeenCalledWith({ type: 'reloadLocalAssets' });
 });
 describe('Markdown pipeline', () => {
@@ -50,13 +50,13 @@ describe('Markdown pipeline', () => {
       baseDir: '/docs',
     });
     const imgs = r.querySelectorAll('img');
-    expect(imgs[0].getAttribute('src')).toBe('iviewer-local://asset?path=%2Fdocs%2Fimages%2Farch.png');
+    expect(imgs[0].getAttribute('src')).toBe('peblo-local://asset?path=%2Fdocs%2Fimages%2Farch.png');
     expect(imgs[0].dataset.originalSrc).toBe('./images/arch.png');
     expect(imgs[2].hasAttribute('src')).toBe(false);
   });
   it('resolves ordinary parent-relative images from the document directory', () => {
     const root = parsed('![arch](../04-local-assets/images/arch.png)\n![denied](../../../etc/passwd)', { baseDir: '/fixtures/08-edge-cases' });
-    expect(root.querySelector('img')?.getAttribute('src')).toBe('iviewer-local://asset?path=%2Ffixtures%2F04-local-assets%2Fimages%2Farch.png');
+    expect(root.querySelector('img')?.getAttribute('src')).toBe('peblo-local://asset?path=%2Ffixtures%2F04-local-assets%2Fimages%2Farch.png');
     expect(root.querySelectorAll('img')[1].hasAttribute('src')).toBe(false);
   });
   it('recognizes all diagram aliases and XML draw.io auto-detection', () => {
@@ -109,9 +109,9 @@ describe('Markdown pipeline', () => {
     const r = parsed('<section class="empty"><aside>Context</aside><div class="diagram-block" data-type="mermaid">Main</div></section>', { disabled: ['mermaid'] });
     expect(r.querySelector('.empty aside')?.textContent).toBe('Context');
     expect(r.querySelector('.diagram-block')?.textContent).toBe('Main');
-    expect(r.querySelector('[data-iviewer-diagram],[data-iviewer-empty]')).toBeNull();
-    expect(parsed('```mermaid\ngraph TD\n```').querySelector('[data-iviewer-diagram]')).not.toBeNull();
-    expect(parsed('').querySelector('[data-iviewer-empty]')).not.toBeNull();
+    expect(r.querySelector('[data-peblo-diagram],[data-peblo-empty]')).toBeNull();
+    expect(parsed('```mermaid\ngraph TD\n```').querySelector('[data-peblo-diagram]')).not.toBeNull();
+    expect(parsed('').querySelector('[data-peblo-empty]')).not.toBeNull();
   });
   it('keeps inline HTML around Markdown content', () => {
     const r = parsed('See <span class="label" style="color: red">**Context**</span> here.');
@@ -122,7 +122,7 @@ describe('Markdown pipeline', () => {
 <style>@import "https://example.org/style.css";</style>
 <style>.card { background: image-set("file:///private/image" 1x); }</style>
 <div class="card" onclick="bad()" style="background: url(javascript:bad)">
-  <span style="background: u\\72l(iviewer-local://asset)">Context</span>
+  <span style="background: u\\72l(peblo-local://asset)">Context</span>
   <a href="javascript:bad">bad</a><a href="#architecture">local</a>
   <input type="image" src="https://example.org/x">
   <img src="file:///private/image"><img src="data:text/html,bad">
@@ -162,5 +162,5 @@ it('registers twelve light and at least eight dark themes with shared tokens', (
   const modes = Object.keys(themes).map((theme) => applyTheme({ ...defaults, theme }, false));
   expect(modes.filter(Boolean).length).toBeGreaterThanOrEqual(8);
   expect(modes.filter((m) => !m).length).toBeGreaterThanOrEqual(12);
-  expect(document.documentElement.style.getPropertyValue('--iv-code-bg')).toBeTruthy();
+  expect(document.documentElement.style.getPropertyValue('--pb-code-bg')).toBeTruthy();
 });

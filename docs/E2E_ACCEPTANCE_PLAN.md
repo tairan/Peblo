@@ -1,7 +1,7 @@
-# iViewer (macOS) v1.0 端到端（E2E）验收规划
+# Peblo (macOS) v1.0 端到端（E2E）验收规划
 
 > **关联文档**：[docs/PRD.md](./PRD.md) ｜ [docs/ARCHITECTURE.md](./ARCHITECTURE.md)  
-> **验收目标**：确保 iViewer v1.0 全量功能、渲染保真度、沙盒合规性、性能指标与 Mac App Store 上架要求 100% 达标后方可发布。
+> **验收目标**：确保 Peblo v1.0 全量功能、渲染保真度、沙盒合规性、性能指标与 Mac App Store 上架要求 100% 达标后方可发布。
 
 ---
 
@@ -11,7 +11,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **L1 合规门禁** | License 白名单、离线静态扫描、Entitlements 校验 | Node / Shell 脚本 (`scripts/`) | 100% 自动 | 每次 PR / Push | **0 违规** |
 | **L2 Web 引擎 E2E** | 渲染、6 大图表、公式、主题、Lightbox、批注、Slidev、XSS、DOCX 结构验真 | **Playwright (WebKit 引擎)** + Vitest + JSZip | 100% 自动 | 每次 PR / Push | **100% 通过** |
-| **L3 原生应用 E2E** | 真实沙盒态 `iViewer.app` 全链路 UI、多标签、Live Reload、沙盒授权、导出、设置 | **XCUITest** + XCTest | 100% 自动 | PR 合并 / 每日构建 | **100% 通过** |
+| **L3 原生应用 E2E** | 真实沙盒态 `Peblo.app` 全链路 UI、多标签、Live Reload、沙盒授权、导出、设置 | **XCUITest** + XCTest | 100% 自动 | PR 合并 / 每日构建 | **100% 通过** |
 | **L4 发布专项验收** | Quick Look 实测、Word/Pages/LibreOffice 三端验稿、断网飞行模式、性能基线、MAS 预检 | Instruments + `qlmanage` + 真机多端人工核验 | 半自动 + 清单签收 | Release Candidate | **全部 P0 项 Sign-off** |
 
 > **关键设计**：L2 强制使用 **Playwright `webkit`** 引擎而非 Chromium，确保与 macOS `WKWebView` 的排版、SVG 渲染、Canvas 光栅化、CSS `@media print` 和选中文本 Range 行为高度一致。
@@ -44,7 +44,7 @@
 | :--- | :--- | :--- | :--- |
 | `L1-01` | 开源许可证白名单审计 | 运行 `node scripts/audit-licenses.mjs` 扫描全量直接与传递依赖 | 0 个 GPL / LGPL / AGPL / 未知协议依赖 |
 | `L1-02` | 离线零外网静态扫描 | 扫描打包后的 `WebApp` 与 `QuickLook` 产物，正则检查外部 CDN URL（`https://cdn` / `fonts.googleapis` 等） | 0 处运行时外部资源加载 |
-| `L1-03` | Entitlements 权限最小化校验 | `codesign -d --entitlements -` 检查 `iViewer.app` 与 `.appex` | 主应用开启 `app-sandbox` + WKWebView 必需的 `network.client`（无 `network.server`）；Quick Look 扩展仅 `app-sandbox`（无任何网络权限）；主应用注入 `WKContentRuleList` + `connect-src 'none'` 阻断外网 |
+| `L1-03` | Entitlements 权限最小化校验 | `codesign -d --entitlements -` 检查 `Peblo.app` 与 `.appex` | 主应用开启 `app-sandbox` + WKWebView 必需的 `network.client`（无 `network.server`）；Quick Look 扩展仅 `app-sandbox`（无任何网络权限）；主应用注入 `WKContentRuleList` + `connect-src 'none'` 阻断外网 |
 | `L1-04` | Universal Binary 架构校验 | `lipo -info` 检查主程序与扩展二进制 | 同时包含 `arm64` 与 `x86_64` |
 
 ---
@@ -88,9 +88,9 @@
 ### 3.4 L4：发布前专项验收清单（RC Sign-off）
 
 #### A. Finder Quick Look 实测
-- [ ] 在系统设置「隐私与安全性 / 扩展 → 快速查看」中可见并启用 `iViewerQuickLook`。
+- [ ] 在系统设置「隐私与安全性 / 扩展 → 快速查看」中可见并启用 `PebloQuickLook`。
 - [ ] 在 Finder 中选中 `F01` / `F03` 按空格键：首帧渲染 **< 300ms**，系统切换浅色/深色外观预览同步适配。
-- [ ] 选中 `F07`（5MB 大文档）按空格键：不崩溃、不超时，内存峰值 **< 60MB**，底部出现「在 iViewer 中打开完整文档」提示。
+- [ ] 选中 `F07`（5MB 大文档）按空格键：不崩溃、不超时，内存峰值 **< 60MB**，底部出现「在 Peblo 中打开完整文档」提示。
 - [ ] 使用 `qlmanage -p fixtures/01-gfm-basics.md` 命令行校验无沙盒拒绝日志（Console.app 无 `Sandbox: deny` 报错）。
 
 #### B. 导出交付物三端兼容验收（针对 `F09` 金样）

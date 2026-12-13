@@ -15,7 +15,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: iviewer-release
+  group: peblo-release
   cancel-in-progress: false
 env:
   DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
@@ -88,7 +88,7 @@ jobs:
         run: |
           scripts/package-dmg.sh --sign-mode adhoc --skip-web-build --version "$RELEASE_VERSION" --build-number "$GITHUB_RUN_NUMBER"
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          This build is ad-hoc signed. Verify the download against SHA256SUMS.txt. After copying iViewer to Applications, if Gatekeeper blocks launch, run `xattr -dr com.apple.quarantine /Applications/iViewer.app`.
+          This build is ad-hoc signed. Verify the download against SHA256SUMS.txt. After copying Peblo to Applications, if Gatekeeper blocks launch, run `xattr -dr com.apple.quarantine /Applications/Peblo.app`.
           NOTES
       - run: shasum -a 256 -c SHA256SUMS.txt
         working-directory: dist-packages
@@ -97,16 +97,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="v$RELEASE_VERSION"
-          name="dist-packages/iViewer-$RELEASE_VERSION-universal"
+          name="dist-packages/Peblo-$RELEASE_VERSION-universal"
           if ! gh release view "$tag" > /dev/null 2>&1; then
-            gh release create "$tag" --target "$GITHUB_SHA" --title "iViewer $RELEASE_VERSION" --notes-file "$RUNNER_TEMP/notes.md" --draft
+            gh release create "$tag" --target "$GITHUB_SHA" --title "Peblo $RELEASE_VERSION" --notes-file "$RUNNER_TEMP/notes.md" --draft
           fi
           gh release upload "$tag" "$name.dmg" "$name.zip" dist-packages/SHA256SUMS.txt --clobber
           gh release edit "$tag" --notes-file "$RUNNER_TEMP/notes.md" --draft=false
       - name: Remove temporary signing material
         if: always()
         run: |
-          keychain="$RUNNER_TEMP/iviewer-signing.keychain-db"
+          keychain="$RUNNER_TEMP/peblo-signing.keychain-db"
           if [[ -e $keychain ]]; then security delete-keychain "$keychain"; fi
           rm -f "$RUNNER_TEMP/notary.p8"
 
@@ -147,7 +147,7 @@ jobs:
       - name: Remove temporary signing material
         if: always()
         run: |
-          keychain="$RUNNER_TEMP/iviewer-signing.keychain-db"
+          keychain="$RUNNER_TEMP/peblo-signing.keychain-db"
           if [[ -e $keychain ]]; then security delete-keychain "$keychain"; fi
           for uuid in "$MAS_APP_PROFILE" "$MAS_QUICKLOOK_PROFILE"; do
             if [[ -n $uuid ]]; then rm -f "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$uuid.provisionprofile"; fi

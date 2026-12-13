@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-catalog = Path(__file__).resolve().parents[1] / 'macOS/iViewer/Resources/Assets.xcassets'
+catalog = Path(__file__).resolve().parents[1] / 'macOS/Peblo/Resources/Assets.xcassets'
 icons = catalog / 'AppIcon.appiconset'
 icons.mkdir(parents=True, exist_ok=True)
 info = {'author': 'xcode', 'version': 1}

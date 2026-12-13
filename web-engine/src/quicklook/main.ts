@@ -24,11 +24,11 @@ md.renderer.rules.fence = (tokens, i, _options, env) => {
   const { content, info } = tokens[i];
   const lang = info.trim().split(/\s+/)[0].toLowerCase();
   const type = diagramType(lang, content);
-  if (type) return `<figure class="code-block"><figcaption>${escape(type)} · ${translated('Open in iViewer for the diagram', env.language)}</figcaption><pre>${escape(content)}</pre></figure>`;
+  if (type) return `<figure class="code-block"><figcaption>${escape(type)} · ${translated('Open in Peblo for the diagram', env.language)}</figcaption><pre>${escape(content)}</pre></figure>`;
   const code = escape(content).replace(/\b(?:const|let|function|def|class|return|import|if|else|int|true|false|SELECT|FROM)\b/g, '<span class="quick-keyword">$&</span>');
   return `<section class="code-block"><header>${escape(lang || 'text')}</header><pre><code>${code}</code></pre></section>`;
 };
-const banner = 'Document truncated for Quick Look — press Return or open in iViewer for full view & diagrams.';
+const banner = 'Document truncated for Quick Look — press Return or open in Peblo for full view & diagrams.';
 function renderQuickLookHTML(markdown: string, options: { truncated: boolean; filename: string; locale?: string }) {
   const { meta, body } = frontmatter(markdown.replace(/\r\n?/g, '\n'));
   const env = { language: options.locale === 'zh-Hans' ? 'zh-Hans' : 'en' };

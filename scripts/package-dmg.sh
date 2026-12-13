@@ -46,14 +46,14 @@ case $mode in
         signing=(-xcconfig macOS/Config/DeveloperID.xcconfig CODE_SIGNING_ALLOWED=NO) ;;
 esac
 "${xcode[@]}" -derivedDataPath "$work/dd" "${signing[@]}" build
-app="$work/stage/iViewer.app"
+app="$work/stage/Peblo.app"
 mkdir "$work/stage"
-ditto "$work/dd/Build/Products/Release/iViewer.app" "$app"
+ditto "$work/dd/Build/Products/Release/Peblo.app" "$app"
 if [[ $mode == developer-id ]]; then
     identity=${DEVELOPER_ID_IDENTITY:-Developer ID Application}
-    for target in iViewerQuickLook iViewer; do
+    for target in PebloQuickLook Peblo; do
         bundle=$app
-        if [[ $target == iViewerQuickLook ]]; then bundle="$app/Contents/PlugIns/$target.appex"; fi
+        if [[ $target == PebloQuickLook ]]; then bundle="$app/Contents/PlugIns/$target.appex"; fi
         codesign --force --sign "$identity" --options runtime --timestamp --entitlements "macOS/$target/$target.entitlements" "$bundle"
     done
 fi
@@ -75,10 +75,10 @@ if [[ $notarize == true ]]; then
     xcrun stapler staple "$app"
     xcrun stapler validate "$app"
 fi
-name="iViewer-$version-universal"
+name="Peblo-$version-universal"
 ln -s /Applications "$work/stage/Applications"
 for attempt in 1 2 3; do
-    if hdiutil create -ov -fs HFS+ -format UDZO -volname iViewer -srcfolder "$work/stage" "$work/$name.dmg"; then break; fi
+    if hdiutil create -ov -fs HFS+ -format UDZO -volname Peblo -srcfolder "$work/stage" "$work/$name.dmg"; then break; fi
     [[ $attempt -lt 3 ]] || fail 'hdiutil failed three times'
     sleep "$((attempt * 2))"
 done

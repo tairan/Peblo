@@ -12,7 +12,7 @@ prepare_package() {
     node scripts/audit-licenses.mjs
     mkdir -p "$output_dir" build
     output_dir=$(cd "$output_dir" && pwd)
-    xcode=(xcodebuild -project macOS/iViewer.xcodeproj -scheme iViewer -configuration Release
+    xcode=(xcodebuild -project macOS/Peblo.xcodeproj -scheme Peblo -configuration Release
         -destination generic/platform=macOS 'ARCHS=arm64 x86_64' ONLY_ACTIVE_ARCH=NO
         "MARKETING_VERSION=$version" "CURRENT_PROJECT_VERSION=$build_number")
     adhoc=(CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=)

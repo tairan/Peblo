@@ -46,7 +46,7 @@ export async function buildDocx(
 ) {
   await hydrateAllForExport();
   const style = getComputedStyle(document.documentElement),
-    variable = (n: string) => style.getPropertyValue(`--iv-${n}`).trim();
+    variable = (n: string) => style.getPropertyValue(`--pb-${n}`).trim();
   const mono = variable('font-mono') || 'Menlo',
     fg = wordColor(variable('fg'), '24292F'),
     panel = wordColor(variable('code-bg'), 'F6F8FA'),

@@ -13,5 +13,5 @@ copy_bundle() {
     rsync -a --delete "$source/" "$destination/"
     echo "Copied $source to ${destination#"$root/"}"
 }
-copy_bundle dist/app "$root/macOS/iViewer/Resources/WebApp" index.html
-copy_bundle dist/quicklook "$root/macOS/iViewerQuickLook/Resources/QuickLook" quicklook-ssr.js
+copy_bundle dist/app "$root/macOS/Peblo/Resources/WebApp" index.html
+copy_bundle dist/quicklook "$root/macOS/PebloQuickLook/Resources/QuickLook" quicklook-ssr.js

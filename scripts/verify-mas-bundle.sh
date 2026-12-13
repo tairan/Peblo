@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
-app=${1:?Usage: verify-mas-bundle.sh path/to/iViewer.app}
-plugin="$app/Contents/PlugIns/iViewerQuickLook.appex"
+app=${1:?Usage: verify-mas-bundle.sh path/to/Peblo.app}
+plugin="$app/Contents/PlugIns/PebloQuickLook.appex"
 [[ -d "$plugin" ]] || { echo "Missing $plugin" >&2; exit 1; }
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
@@ -13,8 +13,10 @@ import os, plistlib, re, subprocess, sys
 from pathlib import Path
 bundle = Path(sys.argv[1]); contents = bundle / 'Contents'
 with (contents / 'Info.plist').open('rb') as f: info = plistlib.load(f)
-identifier = 'com.chieworks.iviewer' + ('.QuickLook' if bundle.suffix == '.appex' else '')
+identifier = 'com.chieworks.app.peblo' + ('.QuickLook' if bundle.suffix == '.appex' else '')
 if info['CFBundleIdentifier'] != identifier: sys.exit(f'{bundle}: expected {identifier}')
+if bundle.suffix == '.app' and any(info.get(key) != 'Peblo' for key in ('CFBundleName', 'CFBundleDisplayName', 'CFBundleExecutable')):
+    sys.exit(f'{bundle}: expected Peblo app name and executable')
 host = bundle if bundle.suffix == '.app' else bundle.parents[2]
 with (host / 'Contents/Info.plist').open('rb') as f: host_info = plistlib.load(f)
 for key, override in [('CFBundleShortVersionString', 'EXPECTED_VERSION'), ('CFBundleVersion', 'EXPECTED_BUILD')]:
@@ -75,7 +77,7 @@ for asset in web.rglob('*'):
             data = data.replace(b'$schema:"https://vega.github.io/schema/vega/v6.json"', b'')
         match = remote.search(data)
         if match: sys.exit(f'{asset}: external URL {match[0]!r}')
-uti = 'com.chieworks.iviewer.markdown'
+uti = 'com.chieworks.app.peblo.markdown'
 if bundle.suffix == '.app':
     if uti not in [item['UTTypeIdentifier'] for item in info['UTExportedTypeDeclarations']]: sys.exit('Missing exported Markdown UTI')
     if info.get('CFBundleIconName') != 'AppIcon': sys.exit('Missing AppIcon plist entry')

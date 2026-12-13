@@ -1,4 +1,4 @@
-# iViewer (macOS) v1.0 系统技术架构设计文档
+# Peblo (macOS) v1.0 系统技术架构设计文档
 
 > **关联需求**：[docs/PRD.md](./PRD.md)  
 > **合规策略**：路径 B — 全量采用宽松开源协议（MIT / Apache-2.0 / BSD / ISC / Zlib），零 GPL/LGPL/AGPL 依赖，本项目以 **MIT License** 开源并支持 **Mac App Store** 与 **GitHub Releases** 双渠道分发  
@@ -14,11 +14,11 @@
 2. **100% 离线零网络（Offline-First & Hardened Sandbox）**
    - 主应用因 macOS App Sandbox 下 `WKWebView` 启动 `WebContent` 进程为苹果官方硬性要求，仅声明 `com.apple.security.network.client`（Quick Look 扩展采用 data-based `QLPreviewReply` 无需网络权限），但通过三层纵深防护彻底阻断任何外网流量：
      1. `WKContentRuleList` 引擎级拦截所有 `^https?://.*` 子资源请求；
-     2. 严格 CSP：`default-src 'self' iviewer-app: iviewer-local: data: blob:; connect-src 'none';`；
-     3. `WKNavigationDelegate` 拦截非 `iviewer-app://` 导航，外部链接交由系统默认浏览器打开。
+     2. 严格 CSP：`default-src 'self' peblo-app: peblo-local: data: blob:; connect-src 'none';`；
+     3. `WKNavigationDelegate` 拦截非 `peblo-app://` 导航，外部链接交由系统默认浏览器打开。
    - 所有 JS/CSS/字体/WASM 引擎全量预构建至 App Bundle，CI 静态扫描确保 0 条 CDN 外链。
 3. **App Sandbox 一等公民**
-   - 严禁向 WKWebView 暴露 `file://` URL；本地静态引擎资源与用户本地文档图片分别通过自定义 `WKURLSchemeHandler`（`iviewer-app://` 与 `iviewer-local://`）按白名单流式提供。
+   - 严禁向 WKWebView 暴露 `file://` URL；本地静态引擎资源与用户本地文档图片分别通过自定义 `WKURLSchemeHandler`（`peblo-app://` 与 `peblo-local://`）按白名单流式提供。
 4. **Zero-Copyleft 许可证防线**
    - CI 阶段运行自动化 License 白名单审计，仅允许 `MIT / Apache-2.0 / BSD-2-Clause / BSD-3-Clause / ISC / Zlib / CC0-1.0`，任何 GPL/LGPL/AGPL/MPL-only 依赖直接阻断构建。
 
@@ -35,14 +35,14 @@ flowchart TB
         Pasteboard["系统剪贴板 / 打印服务"]
     end
 
-    subgraph AppTarget["Target 1: iViewer.app (SwiftUI + AppKit, App Sandbox)"]
+    subgraph AppTarget["Target 1: Peblo.app (SwiftUI + AppKit, App Sandbox)"]
         UI["原生交互层\n• NSWindow 多标签页 & Proxy Icon\n• NavigationSplitView (文件树 / TOC)\n• 原生 Toolbar / 批注抽屉 / 偏好设置"]
-        Services["核心系统服务层 (iViewerCore)\n• SandboxVault (Security-Scoped Bookmarks)\n• FileWatcher (父目录监听 + 原子写兼容)\n• AnnotationStore (本地独立 JSON 存储)\n• ExportCoordinator (DOCX/PDF/HTML/富文本)"]
-        Bridge["WKWebView 安全桥接层\n• iviewer-app:// (离线静态引擎 Bundle)\n• iviewer-local:// (沙盒校验本地图片/SVG)\n• Typed WKScriptMessageHandler (JSON-RPC)"]
+        Services["核心系统服务层 (PebloCore)\n• SandboxVault (Security-Scoped Bookmarks)\n• FileWatcher (父目录监听 + 原子写兼容)\n• AnnotationStore (本地独立 JSON 存储)\n• ExportCoordinator (DOCX/PDF/HTML/富文本)"]
+        Bridge["WKWebView 安全桥接层\n• peblo-app:// (离线静态引擎 Bundle)\n• peblo-local:// (沙盒校验本地图片/SVG)\n• Typed WKScriptMessageHandler (JSON-RPC)"]
         WebView["WKWebView 渲染容器\n(Offline Web Engine Bundle)"]
     end
 
-    subgraph QLTarget["Target 2: iViewerQuickLook.appex (App Sandbox)"]
+    subgraph QLTarget["Target 2: PebloQuickLook.appex (App Sandbox)"]
         QLProvider["QLPreviewProvider\n(轻量渲染 Bundle < 60MB)"]
     end
 
@@ -63,7 +63,7 @@ flowchart TB
 采用 **XcodeGen (`project.yml`)** 生成 Xcode 工程，避免多人协作下的 `.xcodeproj` 冲突；Web 引擎由 `pnpm + TypeScript + Vite` 独立维护并自动同步产物至原生资源目录。
 
 ```text
-iviewer/
+peblo/
 ├── docs/
 │   ├── PRD.md                           # 产品需求与范围基线
 │   ├── ARCHITECTURE.md                  # 本技术架构文档
@@ -116,27 +116,27 @@ iviewer/
 │   └── tests/                           # Vitest 单元测试 + Playwright (WebKit) E2E
 ├── macOS/
 │   ├── project.yml                      # XcodeGen 工程配置
-│   ├── iViewerCore/                     # 共享 Swift Package（零 UI 依赖，高可测性）
+│   ├── PebloCore/                     # 共享 Swift Package（零 UI 依赖，高可测性）
 │   │   ├── SandboxVault.swift           # Security-Scoped Bookmark 持久化与路径校验
 │   │   ├── FileWatcher.swift            # 父目录级监听 + 防抖 + 原子写兼容
 │   │   ├── DocumentModel.swift          # 文档状态、历史栈、阅读进度
 │   │   ├── AnnotationStore.swift        # 批注本地 JSON 持久化
 │   │   ├── WorkspaceTree.swift          # 目录树过滤与加载
 │   │   └── BridgeProtocol.swift         # Swift <-> Web 强类型 JSON-RPC 模型
-│   ├── iViewer/                         # 主应用 Target (SwiftUI + AppKit)
+│   ├── Peblo/                         # 主应用 Target (SwiftUI + AppKit)
 │   │   ├── App/                         # AppDelegate, WindowController, TabManager, Menus
 │   │   ├── Views/                       # MainWindowView, SidebarView, Toolbar, Banner, Settings
 │   │   ├── WebView/                     # MarkdownWebView, LocalAssetSchemeHandler, AppBundleSchemeHandler
 │   │   ├── Export/                      # ExportCoordinator, PrintCoordinator
 │   │   ├── Resources/                   # 打包后的 WebApp Bundle、PrivacyInfo.xcprivacy、Localizable.xcstrings
-│   │   └── iViewer.entitlements
-│   ├── iViewerQuickLook/                # Quick Look Preview Extension Target
+│   │   └── Peblo.entitlements
+│   ├── PebloQuickLook/                # Quick Look Preview Extension Target
 │   │   ├── PreviewProvider.swift
-│   │   └── iViewerQuickLook.entitlements
-│   ├── iViewerTests/                    # Swift 单元测试 (XCTest)
-│   └── iViewerUITests/                  # macOS 端到端 UI 测试 (XCUITest)
+│   │   └── PebloQuickLook.entitlements
+│   ├── PebloTests/                    # Swift 单元测试 (XCTest)
+│   └── PebloUITests/                  # macOS 端到端 UI 测试 (XCUITest)
 └── scripts/
-    ├── build-web.sh                     # 构建 Web Bundle 并同步至 macOS/iViewer/Resources
+    ├── build-web.sh                     # 构建 Web Bundle 并同步至 macOS/Peblo/Resources
     ├── audit-licenses.mjs               # 自动化许可证白名单审计脚本
     └── verify-mas-bundle.sh             # MAS 产物合规检查（Entitlements/离线/架构）
 ```
@@ -187,7 +187,7 @@ sequenceDiagram
     participant UI as 原生授权 Banner
 
     User->>Web: 双击打开 /docs/guide.md
-    Web->>Scheme: 请求 iviewer-local://asset?path=/docs/img/arch.png
+    Web->>Scheme: 请求 peblo-local://asset?path=/docs/img/arch.png
     Scheme->>Vault: canAccess("/docs/img/arch.png")?
     alt 父目录已存在有效 Bookmark
         Vault-->>Scheme: 已授权 (startAccessing)
@@ -221,7 +221,7 @@ VS Code / Cursor / Vim / Typora 保存文件普遍采用 **原子写入（写临
 
 ### 5.3 Native ↔ Web 强类型桥接协议
 
-所有交互通过唯一注册通道 `window.webkit.messageHandlers.iviewerBridge` 与 `window.__IVIEWER__.dispatch(msg)` 通信，禁止任意 `evaluateJavaScript` 字符串拼接防注入：
+所有交互通过唯一注册通道 `window.webkit.messageHandlers.pebloBridge` 与 `window.__PEBLO__.dispatch(msg)` 通信，禁止任意 `evaluateJavaScript` 字符串拼接防注入：
 
 ```typescript
 // Native -> Web
@@ -272,21 +272,21 @@ flowchart LR
 ### 5.5 Remark 批注零污染存储与重锚定
 
 - 原 `.md` 文件始终只读，绝不写入注释标记。
-- 批注以 JSON 独立存储在沙盒 `Application Support/iViewer/annotations/<sha256(filePath)>.json`：
+- 批注以 JSON 独立存储在沙盒 `Application Support/Peblo/annotations/<sha256(filePath)>.json`：
   - 每条批注记录 W3C Web Annotation 标准结构：`TextQuoteSelector { exact, prefix, suffix }` + `TextPositionSelector { start, end }` + `comment` + `createdAt`。
   - 当文档在外部编辑器修改并触发 Live Reload 时，先按 `TextPositionSelector` 精确匹配，若偏移则按 `prefix + exact + suffix` 模糊重锚定，确保批注在文档微调后不丢失。
 
-### 5.6 Finder Quick Look 扩展架构（`iViewerQuickLook.appex`）
+### 5.6 Finder Quick Look 扩展架构（`PebloQuickLook.appex`）
 
 - 继承 `QLPreviewProvider` 并实现 `providePreview(for request: QLFilePreviewRequest)`，采用 **data-based HTML preview**（返回 `QLPreviewReply(dataOfContentType: .html, ...)`）或轻量视图，无需启动完整主应用。
 - 打包独立裁剪的 `quicklook-bundle`：仅包含 `markdown-it` + 核心主题 CSS（自动适配 `prefers-color-scheme`）+ 轻量代码高亮 + KaTeX，**剔除 Mermaid/Vega/Graphviz 等重型运行时**（对图表块展示优雅的代码预览卡片），严格控制在 **< 300ms 首帧、< 60MB 内存**，杜绝被 macOS Quick Look 守护进程强杀。
-- 文件体积超过 **200KB** 时仅渲染前 200KB 并在底部附加引导提示「文档较大，按回车或双击在 iViewer 中查看完整内容与图表」。
+- 文件体积超过 **200KB** 时仅渲染前 200KB 并在底部附加引导提示「文档较大，按回车或双击在 Peblo 中查看完整内容与图表」。
 
 ---
 
 ## 6. Mac App Store 权限与安全配置清单
 
-### 主应用 `iViewer.entitlements`
+### 主应用 `Peblo.entitlements`
 ```xml
 <dict>
     <key>com.apple.security.app-sandbox</key>
@@ -303,7 +303,7 @@ flowchart LR
 ```
 > 注意：`com.apple.security.network.client` 仅为 macOS App Sandbox 中 `WKWebView` 派生 `WebContent` 进程所需的 Apple 官方最低权限，**不包含** `network.server`；实际零外网流量由 `WKContentRuleList` + CSP `connect-src 'none'` + `WKNavigationDelegate` 三层强制保证；同时配备 `PrivacyInfo.xcprivacy`（声明无追踪、无数据收集）。
 
-### Quick Look 扩展 `iViewerQuickLook.entitlements`
+### Quick Look 扩展 `PebloQuickLook.entitlements`
 ```xml
 <dict>
     <key>com.apple.security.app-sandbox</key>
@@ -315,8 +315,8 @@ flowchart LR
 
 ## 7. 分阶段实现顺序（确保每阶段可独立验证）
 
-1. **Phase 1 — 脚手架与合规基座**：初始化 `web-engine` + `macOS` (XcodeGen) + `fixtures/` + `scripts/audit-licenses.mjs`，打通 Swift ↔ WKWebView 离线双向通信与 `iviewer-app://` / `iviewer-local://` 协议。
+1. **Phase 1 — 脚手架与合规基座**：初始化 `web-engine` + `macOS` (XcodeGen) + `fixtures/` + `scripts/audit-licenses.mjs`，打通 Swift ↔ WKWebView 离线双向通信与 `peblo-app://` / `peblo-local://` 协议。
 2. **Phase 2 — 核心阅读与全量渲染引擎**：落地 GFM、Shiki、KaTeX、6 大图表懒渲染、Lightbox、20+ 亮/暗主题、TOC Scroll Spy、`Cmd+F` 检索、源码视图。
 3. **Phase 3 — 原生工作台与沙盒闭环**：多标签页/Proxy Icon、工作区目录树、Security-Scoped Bookmark 授权 Banner、父目录 FSEvents Live Reload（保持滚动）、历史导航、剪贴板预览、偏好设置。
-4. **Phase 4 — 高保真导出、批注、演示与 Quick Look**：`.docx`（含 `mathml-to-omml` + 高清图表光栅化）、PDF/打印优化、独立 HTML、富文本复制、Remark 批注、Slidev 演示、`iViewerQuickLook.appex`。
+4. **Phase 4 — 高保真导出、批注、演示与 Quick Look**：`.docx`（含 `mathml-to-omml` + 高清图表光栅化）、PDF/打印优化、独立 HTML、富文本复制、Remark 批注、Slidev 演示、`PebloQuickLook.appex`。
 5. **Phase 5 — E2E 全量验收与 MAS 打包验证**：执行 [docs/E2E_ACCEPTANCE_PLAN.md](./E2E_ACCEPTANCE_PLAN.md) 全量门禁，完成性能调优、Universal Archive 与 Transporter 校验。

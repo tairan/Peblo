@@ -74,7 +74,7 @@ export class Slides {
     this.refresh(source);
     this.nav.hidden = false;
     document.body.classList.add('presenting');
-    if (location.protocol !== 'iviewer-app:') void document.documentElement.requestFullscreen?.().catch(() => {});
+    if (location.protocol !== 'peblo-app:') void document.documentElement.requestFullscreen?.().catch(() => {});
   }
   hide() {
     this.nav.hidden = true;

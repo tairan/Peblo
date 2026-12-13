@@ -5,8 +5,8 @@ const chinese: Record<string, string> = {
   'Unable to render diagram': '无法渲染图表',
   'View source':  '查看源码', 'Unsupported shape(s) simplified — View source': '部分自定义图形已简化显示 — 查看源码',
   'Review comments': '审阅批注', Comments: '批注', 'Edit comment': '编辑批注', Delete: '删除',
-  'Open in iViewer for the diagram': '在 iViewer 中打开以查看图表',
-  'Document truncated for Quick Look — press Return or open in iViewer for full view & diagrams.': '快速查看已截断文档。请按回车键或在 iViewer 中打开以查看全文和图表。',
+  'Open in Peblo for the diagram': '在 Peblo 中打开以查看图表',
+  'Document truncated for Quick Look — press Return or open in Peblo for full view & diagrams.': '快速查看已截断文档。请按回车键或在 Peblo 中打开以查看全文和图表。',
   Exit: '退出演示', Comment: '批注意见', 'Add Comment': '添加批注',
 };
 export function translated(key: string, language?: string) {
@@ -19,7 +19,7 @@ export function localizeControls(root: HTMLElement, language = 'en') {
   if (dialog) dialog.ariaLabel = translated('Image viewer', language);
   const field = document.querySelector<HTMLTextAreaElement>('.comment-popover textarea');
   if (field) field.ariaLabel = field.placeholder = translated('Comment', language);
-  for (const el of document.querySelectorAll<HTMLElement>('.slide-controls button,.lightbox button,.comment-popover button,main .copy-code,main [data-iviewer-empty]')) {
+  for (const el of document.querySelectorAll<HTMLElement>('.slide-controls button,.lightbox button,.comment-popover button,main .copy-code,main [data-peblo-empty]')) {
     const key = el.dataset.uiLabel ?? el.textContent ?? '';
     el.dataset.uiLabel = key;
     el.textContent = translated(key, language);

@@ -1,7 +1,7 @@
-iViewer is copyright 2026 iViewer contributors and is distributed under MIT.
+Peblo is copyright 2026 Peblo contributors and is distributed under MIT.
 
 DOMPurify by Mario Heiderich, Cure53 and contributors is offered under
-MPL-2.0 OR Apache-2.0. iViewer selects Apache License, Version 2.0.
+MPL-2.0 OR Apache-2.0. Peblo selects Apache License, Version 2.0.
 JSZip by Stuart Knightley, David Duponchel, Franz Buchinger and António Afonso
 is used under its MIT option. pako by Vitaly Puzrin and Andrei Tuputcyn
 contains zlib code by Jean-loup Gailly and Mark Adler under the Zlib license.

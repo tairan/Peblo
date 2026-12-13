@@ -21,7 +21,7 @@ export function render(source: string, dark: boolean) {
         'dompurifyConfig',
       ],
     });
-    const { svg } = await mermaid.render(`iv-mermaid-${++sequence}`, source);
+    const { svg } = await mermaid.render(`pb-mermaid-${++sequence}`, source);
     return svg;
   });
   pending = job.then(

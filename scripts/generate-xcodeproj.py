@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-project_dir = Path(__file__).resolve().parents[1] / 'macOS/iViewer.xcodeproj'
+project_dir = Path(__file__).resolve().parents[1] / 'macOS/Peblo.xcodeproj'
 version = (project_dir.parent.parent / 'VERSION').read_text().strip()
 base_config = 'Config/Base.xcconfig'
 if f'MARKETING_VERSION = {version}' not in (project_dir.parent / base_config).read_text().splitlines():
@@ -33,7 +33,7 @@ def settings(owner, common, debug=None):
                defaultConfigurationIsVisible=0, defaultConfigurationName='Release')
 
 
-app, preview, unit, ui = 'iViewer', 'iViewerQuickLook', 'iViewerTests', 'iViewerUITests'
+app, preview, unit, ui = 'Peblo', 'PebloQuickLook', 'PebloTests', 'PebloUITests'
 # Target name, product, product type, file type, sources, bundled web directory.
 def swift_sources(target):
     root = project_dir.parent
@@ -43,11 +43,11 @@ def swift_sources(target):
 targets = [
     (app, '.app', 'application', 'wrapper.application', swift_sources(app), 'WebApp'),
     (preview, '.appex', 'app-extension', 'wrapper.app-extension', swift_sources(preview), 'QuickLook'),
-    (unit, '.xctest', 'bundle.unit-test', 'wrapper.cfbundle', swift_sources(unit) + ['iViewerQuickLook/QuickLookRenderer.swift'], None),
+    (unit, '.xctest', 'bundle.unit-test', 'wrapper.cfbundle', swift_sources(unit) + ['PebloQuickLook/QuickLookRenderer.swift'], None),
     (ui, '.xctest', 'bundle.ui-testing', 'wrapper.cfbundle', swift_sources(ui), None),
 ]
-project = uid('PBXProject/iViewer')
-package = add('XCLocalSwiftPackageReference', 'core', relativePath='iViewerCore')
+project = uid('PBXProject/Peblo')
+package = add('XCLocalSwiftPackageReference', 'core', relativePath='PebloCore')
 files = {}
 products = {}
 
@@ -76,7 +76,7 @@ for name, suffix, target_type, _, sources, web_dir in targets:
     frameworks = []
     resources = []
     bundle_suffix = {app: '', preview: '.QuickLook', unit: '.Tests', ui: '.UITests'}[name]
-    config = dict(PRODUCT_NAME='$(TARGET_NAME)', PRODUCT_BUNDLE_IDENTIFIER='$(IVIEWER_BUNDLE_ID_PREFIX)' + bundle_suffix)
+    config = dict(PRODUCT_NAME='$(TARGET_NAME)', PRODUCT_BUNDLE_IDENTIFIER='$(PEBLO_BUNDLE_ID_PREFIX)' + bundle_suffix)
 
     def build_file(path, kind):
         return add('PBXBuildFile', f'{name}/{path}', fileRef=source(path, kind))
@@ -87,7 +87,7 @@ for name, suffix, target_type, _, sources, web_dir in targets:
 
     phase('PBXSourcesBuildPhase', [build_file(path, 'sourcecode.swift') for path in sources])
     if web_dir:
-        product = add('XCSwiftPackageProductDependency', name, package=package, productName='iViewerCore')
+        product = add('XCSwiftPackageProductDependency', name, package=package, productName='PebloCore')
         packages.append(product)
         frameworks.append(add('PBXBuildFile', name + '/core', productRef=product))
         resources = [build_file(f'{name}/Resources/{web_dir}', 'folder'),
@@ -97,11 +97,11 @@ for name, suffix, target_type, _, sources, web_dir in targets:
         source(f'{name}/{name}.entitlements', 'text.plist.entitlements')
         config.update(INFOPLIST_FILE=f'{name}/Info.plist', CODE_SIGN_ENTITLEMENTS=f'{name}/{name}.entitlements',
                       ENABLE_APP_SANDBOX='YES', ENABLE_HARDENED_RUNTIME='YES',
-                      PROVISIONING_PROFILE_SPECIFIER='$(IVIEWER_' + ('APP' if name == app else 'QUICKLOOK') + '_PROFILE)')
+                      PROVISIONING_PROFILE_SPECIFIER='$(PEBLO_' + ('APP' if name == app else 'QUICKLOOK') + '_PROFILE)')
     if name == app:
-        resources.append(build_file('iViewer/Resources/Assets.xcassets', 'folder.assetcatalog'))
+        resources.append(build_file('Peblo/Resources/Assets.xcassets', 'folder.assetcatalog'))
         config.update(ASSETCATALOG_COMPILER_APPICON_NAME='AppIcon')
-        resources.extend(build_file(f'iViewer/Resources/{lang}.lproj', 'folder') for lang in ['en', 'zh-Hans'])
+        resources.extend(build_file(f'Peblo/Resources/{lang}.lproj', 'folder') for lang in ['en', 'zh-Hans'])
     if name == preview:
         config.update(APPLICATION_EXTENSION_API_ONLY='YES', SKIP_INSTALL='YES')
     if name in (unit, ui):
@@ -112,7 +112,7 @@ for name, suffix, target_type, _, sources, web_dir in targets:
             ('01-gfm-basics.md', 'text'), ('02-diagrams-all.md', 'text'),
             ('03-math-latex.md', 'text'), ('04-local-assets', 'folder'), ('05-slidev-deck.md', 'text'),
             ('06-xss-security.md', 'text'), ('07-large-5mb.md', 'text')]]
-        config.update(TEST_HOST='$(BUILT_PRODUCTS_DIR)/iViewer.app/Contents/MacOS/iViewer', BUNDLE_LOADER='$(TEST_HOST)')
+        config.update(TEST_HOST='$(BUILT_PRODUCTS_DIR)/Peblo.app/Contents/MacOS/Peblo', BUNDLE_LOADER='$(TEST_HOST)')
     if name == ui:
         resources.append(build_file('../fixtures', 'folder'))
         config.update(TEST_TARGET_NAME=app)
@@ -135,7 +135,7 @@ config_group = add('PBXGroup', 'Config', name='Config', sourceTree='<group>', ch
 main = add('PBXGroup', 'root', children=groups + [config_group, product_group], sourceTree='<group>')
 common = dict(SDKROOT='macosx', SWIFT_VERSION='5.0', ARCHS=['arm64', 'x86_64'], ONLY_ACTIVE_ARCH='NO',
               CODE_SIGN_INJECT_BASE_ENTITLEMENTS='NO', CLANG_ENABLE_MODULES='YES', SWIFT_OPTIMIZATION_LEVEL='-O')
-add('PBXProject', 'iViewer', mainGroup=main, productRefGroup=product_group, projectDirPath='', projectRoot='',
+add('PBXProject', 'Peblo', mainGroup=main, productRefGroup=product_group, projectDirPath='', projectRoot='',
     developmentRegion='en', knownRegions=['en', 'zh-Hans', 'Base'], compatibilityVersion='Xcode 14.0',
     packageReferences=[package], targets=[uid('PBXNativeTarget/' + t[0]) for t in targets],
     buildConfigurationList=settings('project', common, dict(ENABLE_TESTABILITY='YES', SWIFT_ACTIVE_COMPILATION_CONDITIONS='DEBUG', CODE_SIGN_INJECT_BASE_ENTITLEMENTS='YES', SWIFT_OPTIMIZATION_LEVEL='-Onone', ONLY_ACTIVE_ARCH='YES')),
@@ -160,7 +160,7 @@ scheme = ET.Element('Scheme', LastUpgradeVersion='1600', version='1.7')
 
 def reference(parent, name, suffix):
     ET.SubElement(parent, 'BuildableReference', BuildableIdentifier='primary', BlueprintIdentifier=uid('PBXNativeTarget/' + name),
-                  BuildableName=name + suffix, BlueprintName=name, ReferencedContainer='container:iViewer.xcodeproj')
+                  BuildableName=name + suffix, BlueprintName=name, ReferencedContainer='container:Peblo.xcodeproj')
 
 build = ET.SubElement(scheme, 'BuildAction', parallelizeBuildables='YES', buildImplicitDependencies='YES')
 entry = ET.SubElement(ET.SubElement(build, 'BuildActionEntries'), 'BuildActionEntry',
@@ -178,4 +178,4 @@ ET.SubElement(scheme, 'ArchiveAction', buildConfiguration='Release', revealArchi
 ET.indent(scheme)
 scheme_dir = project_dir / 'xcshareddata/xcschemes'
 scheme_dir.mkdir(parents=True, exist_ok=True)
-ET.ElementTree(scheme).write(scheme_dir / 'iViewer.xcscheme', encoding='UTF-8', xml_declaration=True)
+ET.ElementTree(scheme).write(scheme_dir / 'Peblo.xcscheme', encoding='UTF-8', xml_declaration=True)

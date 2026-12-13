@@ -46,7 +46,7 @@ md.renderer.rules.fence = md.renderer.rules.code_block = (tokens, i, _options, e
   const line = (token.map?.[0] ?? 0) + env.offset + 1;
   const source = escape(token.content.replace(/\n$/, ''));
   if (type && !env.disabled.includes(type) && !(type === 'vega-lite' && env.disabled.includes('vega')))
-    return `<figure class="diagram-block" data-iviewer-diagram data-source-line="${line}" data-type="${type}"><pre>${source}</pre></figure>`;
+    return `<figure class="diagram-block" data-peblo-diagram data-source-line="${line}" data-type="${type}"><pre>${source}</pre></figure>`;
   return `<section class="code-block" data-language="${escape(lang)}"><header><span>${escape(lang)}</span><button type="button" class="copy-code">Copy</button></header><pre data-source-line="${line}"><code>${source}</code></pre></section>`;
 };
 export function parseDocument(
@@ -79,7 +79,7 @@ export function parseDocument(
   // Opening and closing tags can span Markdown tokens. Sanitize the assembled HTML once.
   const fragment = sanitizedFragment(
     card +
-      (md.renderer.render(tokens, md.options, env) || '<p class="empty" data-iviewer-empty>This document is empty.</p>'),
+      (md.renderer.render(tokens, md.options, env) || '<p class="empty" data-peblo-empty>This document is empty.</p>'),
   );
   localImages(fragment, options.baseDir ?? '');
   for (const table of fragment.querySelectorAll('table')) {

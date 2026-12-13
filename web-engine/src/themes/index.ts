@@ -63,7 +63,7 @@ export function applyTheme(prefs: RenderPreferences, systemDark: boolean) {
     'content-max-width': prefs.contentWidth ? `${prefs.contentWidth}px` : '100%',
     zoom: String(Math.max(0.5, Math.min(2, prefs.zoom))),
   };
-  for (const [name, value] of Object.entries(vars)) root.style.setProperty(`--iv-${name}`, value);
+  for (const [name, value] of Object.entries(vars)) root.style.setProperty(`--pb-${name}`, value);
   root.classList.toggle('adaptive-width', prefs.contentWidth === 0);
   root.classList.toggle('line-numbers', prefs.lineNumbers);
   root.classList.toggle('wrap-code', prefs.wrapCode);

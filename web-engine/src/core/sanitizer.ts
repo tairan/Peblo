@@ -24,7 +24,7 @@ function policy(allowStyle: boolean) {
     FORBID_TAGS: allowStyle ? forbidden : [...forbidden, 'style'],
     FORBID_ATTR: ['srcset', 'formaction', 'action', 'autofocus', 'name'],
     ADD_ATTR: ['viewBox', 'preserveAspectRatio', 'marker-end', 'marker-start', 'crossorigin'],
-    ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|iviewer-local):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i,
+    ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|peblo-local):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i,
   };
 }
 export function sanitize(html: string, svg = false): string {
@@ -81,7 +81,7 @@ export function localImages(root: ParentNode, baseDir: string) {
     // Only native can decide whether the normalized candidate is in a grant.
     // Treat encoded traversal differently from an ordinary Markdown parent reference.
     if (/(?:^|\/)(?:%2e%2e|\.%2e|%2e\.)(?:\/|$)/i.test(original)) continue;
-    const native = !!baseDir || location.protocol === 'iviewer-app:';
+    const native = !!baseDir || location.protocol === 'peblo-app:';
     const directory = native ? baseDir : decodeURIComponent(new URL('.', location.href).pathname);
     const parts: string[] = [];
     let outside = false;
@@ -99,7 +99,7 @@ export function localImages(root: ParentNode, baseDir: string) {
     img.crossOrigin = 'anonymous';
     img.src =
       native
-        ? `iviewer-local://asset?path=${encodeURIComponent('/' + parts.join('/'))}`
+        ? `peblo-local://asset?path=${encodeURIComponent('/' + parts.join('/'))}`
         : '/' + parts.map(encodeURIComponent).join('/');
   }
 }

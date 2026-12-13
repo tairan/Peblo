@@ -1,11 +1,13 @@
-# Releasing iViewer
+# Releasing Peblo
 
-`VERSION` identifies the release. The app is `com.chieworks.iviewer`, its embedded preview provider is `com.chieworks.iviewer.QuickLook`, and both declare the same version and build number. Release products contain Intel and Apple silicon executables targeting macOS 13 or later.
+Use `Peblo - Markdown Viewer` for the Name field in App Store Connect. The installed app and its menus use `Peblo`.
+
+`VERSION` identifies the release. The app is `com.chieworks.app.peblo`, its embedded preview provider is `com.chieworks.app.peblo.QuickLook`, and both declare the same version and build number. Release products contain Intel and Apple silicon executables targeting macOS 13 or later.
 
 ## Local builds
 
 1. Select a full Xcode installation and install Node 24, pnpm 12.26.0 and Python 3.9 or newer. CI and the GitHub Release build select Xcode 16.4 on `macos-15`. The store upload job uses Xcode 26.3 for its distribution SDK.
-2. Run `make bootstrap` to install the frozen dependencies, WebKit browser and generated fixture. `make build` signs the Debug app ad hoc. `make web` stages the web assets before opening `macOS/iViewer.xcodeproj` directly.
+2. Run `make bootstrap` to install the frozen dependencies, WebKit browser and generated fixture. `make build` signs the Debug app ad hoc. `make web` stages the web assets before opening `macOS/Peblo.xcodeproj` directly.
 3. For development signing, add your Apple Developer account and an Apple Development certificate in Xcode Settings → Accounts. Copy `macOS/Config/Local.xcconfig.example` to `macOS/Config/Local.xcconfig` and replace `YOUR_TEAM_ID`. Xcode reads the optional local file for both configurations. Keep the local file out of Git.
 4. Run `make build-dev` or `make package-dmg-dev`. The scripts enable automatic signing and allow Xcode to update provisioning. Team selection uses `DEVELOPMENT_TEAM` from the environment, then the effective local project setting, then the organizational unit of a valid Apple Development identity. Set the team explicitly if your keychain contains identities for multiple teams. Your team must be able to provision the bundle IDs.
 
@@ -20,7 +22,7 @@ scripts/package-dmg.sh --sign-mode developer-id --notarize --build-number 1
 
 Provide either `APPLE_NOTARY_KEY_PATH`, `APPLE_NOTARY_KEY_ID` and `APPLE_NOTARY_ISSUER_ID`, or `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` and `APPLE_TEAM_ID`. A complete credential set enables notarization automatically in Developer ID mode. The packager signs the extension first, signs the containing app with hardened runtime and timestamps, verifies both bundles, submits the zipped app, and staples its ticket before creating the final ZIP and DMG. It also signs, notarizes and staples the disk image. Checksums cover the final files.
 
-`--version` defaults to `VERSION`, `--build-number` defaults to `1`, and `--output-dir` defaults to `dist-packages`. Use `--skip-web-build` after staging web assets from the same checkout. The Homebrew tap resolves `Casks/iviewer.rb` to `packaging/homebrew/iviewer.rb`. The cask uses `sha256 :no_check` because signing, stapling and regenerating the DMG change its bytes. The published checksum manifest identifies each release build.
+`--version` defaults to `VERSION`, `--build-number` defaults to `1`, and `--output-dir` defaults to `dist-packages`. Use `--skip-web-build` after staging web assets from the same checkout. The Homebrew tap resolves `Casks/peblo.rb` to `packaging/homebrew/peblo.rb`. The cask uses `sha256 :no_check` because signing, stapling and regenerating the DMG change its bytes. The published checksum manifest identifies each release build.
 
 ## Mac App Store
 
@@ -32,7 +34,7 @@ For a signed installer, install the **Apple Distribution** and **Mac Installer D
 scripts/package-mas.sh --build-number 2
 ```
 
-The script archives with target-specific profiles and exports `dist-packages/iViewer-<version>-mas.pkg` using the App Store export options. Use a three-part numeric version and an unused build number for uploads. Register the app in App Store Connect and set `ASC_KEY_PATH`, `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_APP_ID` (numeric Apple ID for Xcode 16 altool). Add `--upload` to submit the installer with the App Store Connect API key. Confirm processing in App Store Connect before selecting the build for review.
+The script archives with target-specific profiles and exports `dist-packages/Peblo-<version>-mas.pkg` using the App Store export options. Use a three-part numeric version and an unused build number for uploads. Register the app in App Store Connect and set `ASC_KEY_PATH`, `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_APP_ID` (numeric Apple ID for Xcode 16 altool). Add `--upload` to submit the installer with the App Store Connect API key. Confirm processing in App Store Connect before selecting the build for review.
 
 ## GitHub Actions secrets
 

@@ -39,19 +39,19 @@ jobs:
       - uses: ./.github/actions/setup-build
       - run: scripts/build-web.sh
       - run: swift test
-        working-directory: macOS/iViewerCore
+        working-directory: macOS/PebloCore
       - name: Hosted XCTest
         run: |
           mkdir -p build
-          xcodebuild -project macOS/iViewer.xcodeproj -scheme iViewer -configuration Debug \
+          xcodebuild -project macOS/Peblo.xcodeproj -scheme Peblo -configuration Debug \
             -derivedDataPath build/dd -resultBundlePath build/hosted.xcresult -destination 'platform=macOS' \
-            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO test -only-testing:iViewerTests
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO test -only-testing:PebloTests
       - run: scripts/package-dmg.sh --sign-mode adhoc --skip-web-build --output-dir dist-packages
       - run: scripts/package-mas.sh --dry-run --skip-web-build
       - name: Verify distribution artifacts
         working-directory: dist-packages
         run: |
-          name="iViewer-$(<../VERSION)-universal"
+          name="Peblo-$(<../VERSION)-universal"
           test -s "$name.dmg"
           test -s "$name.zip"
           test -s SHA256SUMS.txt
@@ -74,9 +74,9 @@ jobs:
       - name: XCUITest
         run: |
           mkdir -p build
-          xcodebuild -project macOS/iViewer.xcodeproj -scheme iViewer -configuration Debug \
+          xcodebuild -project macOS/Peblo.xcodeproj -scheme Peblo -configuration Debug \
             -derivedDataPath build/dd -resultBundlePath build/ui.xcresult -destination 'platform=macOS' \
-            -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO test -only-testing:iViewerUITests
+            -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO test -only-testing:PebloUITests
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

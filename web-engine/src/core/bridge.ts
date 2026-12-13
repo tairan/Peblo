@@ -103,7 +103,7 @@ export type WebToNativeMessage =
   | Request<'exportComplete', { chunkCount: number; mimeType: string }>;
 export type Transport = (message: WebToNativeMessage) => void;
 export const post: Transport = (message) =>
-  window.webkit?.messageHandlers.iviewerBridge.postMessage(message);
+  window.webkit?.messageHandlers.pebloBridge.postMessage(message);
 interface ReaderBridge {
   dispatch(message: NativeToWebMessage): Promise<void>;
   exportAnnotationsMarkdown?(): string;
@@ -111,8 +111,8 @@ interface ReaderBridge {
 }
 declare global {
   interface Window {
-    __IVIEWER__: ReaderBridge;
-    webkit?: { messageHandlers: { iviewerBridge: { postMessage: Transport } } };
+    __PEBLO__: ReaderBridge;
+    webkit?: { messageHandlers: { pebloBridge: { postMessage: Transport } } };
   }
 }
 export function installBridge(
@@ -121,7 +121,7 @@ export function installBridge(
   exportAnnotationsMarkdown?: () => string,
 ) {
   let pending = Promise.resolve();
-  window.__IVIEWER__ = {
+  window.__PEBLO__ = {
     dispatch(message) {
       const next = pending.then(() => dispatch(message));
       pending = next.catch(() => {});

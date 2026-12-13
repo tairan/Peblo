@@ -1,4 +1,4 @@
-name: Set up iViewer build tools
+name: Set up Peblo build tools
 description: Install the pinned pnpm, Node and frozen web dependencies
 runs:
   using: composite

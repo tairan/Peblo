@@ -19,7 +19,7 @@ declare global {
   }
 }
 const dispatch = (p: Page, msg: NativeToWebMessage) =>
-  p.evaluate((m) => window.__IVIEWER__.dispatch(m), msg);
+  p.evaluate((m) => window.__PEBLO__.dispatch(m), msg);
 async function render(p: Page, file: string, baseDir = '') {
   await dispatch(p, {
     type: 'renderDocument',
@@ -58,7 +58,7 @@ test.beforeEach(async ({ page }) => {
       configurable: true,
       value: {
         messageHandlers: {
-          iviewerBridge: { postMessage: (m: WebToNativeMessage) => window.replies.push(m) },
+          pebloBridge: { postMessage: (m: WebToNativeMessage) => window.replies.push(m) },
         },
       },
     });
@@ -180,8 +180,8 @@ test('Reload restores active case-sensitive search and republishes its count', a
   await renderText(page, markdown);
   for (const action of ['find','next'] as const) await dispatch(page, { type: 'search', payload: { query: 'term', caseSensitive: true, action } });
   await dispatch(page, { type: 'updateDocument', payload: { docId: 'draft', markdown: markdown + ' term' } });
-  await expect(page.locator('mark.iv-search-hit')).toHaveCount(3);
-  await expect(page.locator('mark.iv-search-hit').nth(1)).toHaveClass(/iv-search-active/);
+  await expect(page.locator('mark.pb-search-hit')).toHaveCount(3);
+  await expect(page.locator('mark.pb-search-hit').nth(1)).toHaveClass(/pb-search-active/);
   expect((await messages(page, 'searchResult')).at(-1)?.payload).toEqual({ current: 2, total: 3 });
 });
 for (const trigger of ['scroll', 'next', 'prev'] as const) {
@@ -197,7 +197,7 @@ for (const trigger of ['scroll', 'next', 'prev'] as const) {
     const updated = trigger === 'prev' ? 'CheckCase\n\n' + markdown : markdown + '\n\nCheckCase';
     await dispatch(page, { type: 'updateDocument', payload: { docId: 'draft', markdown: updated } });
     const block = page.locator('.code-block');
-    const marks = page.locator('main mark.iv-search-hit:visible');
+    const marks = page.locator('main mark.pb-search-hit:visible');
     await expect(block.locator('.shiki')).toHaveCount(0);
     await expect(block.locator('pre mark')).toHaveText('CheckCase');
     await expect(marks).toHaveCount(3);
@@ -208,12 +208,12 @@ for (const trigger of ['scroll', 'next', 'prev'] as const) {
       await expect.poll(async () => (await messages(page, 'searchResult')).length).toBeGreaterThan(before);
     }
     await search(trigger === 'prev' ? 'prev' : 'next');
-    expect(await block.locator('.shiki mark.iv-search-active').allTextContents()).toEqual(['CheckCase']);
+    expect(await block.locator('.shiki mark.pb-search-active').allTextContents()).toEqual(['CheckCase']);
     await expect(marks).toHaveText(['CheckCase', 'CheckCase', 'CheckCase']);
     const current = trigger === 'prev' ? 3 : 2;
     expect((await messages(page, 'searchResult')).at(-1)?.payload).toEqual({ current, total: await marks.count() });
     await search('prev');
-    await expect(marks.nth(current - 2)).toHaveClass(/iv-search-active/);
+    await expect(marks.nth(current - 2)).toHaveClass(/pb-search-active/);
   });
 }
 test('Delimiter-only deck is detected and navigates three pages', async ({ page }) => {
@@ -277,17 +277,17 @@ test('L2-06 outline, scroll spy, full-text navigation and collapsed metadata', a
   const search = (query: string, action: 'next' | 'prev' | 'find' | 'clear', caseSensitive = false) =>
     dispatch(page, { type: 'search', payload: { query, caseSensitive, action } });
   await search('edition', 'find');
-  await expect(page.locator('.iv-search-hit')).toHaveCount(4);
+  await expect(page.locator('.pb-search-hit')).toHaveCount(4);
   await search('edition', 'next');
   expect((await messages(page, 'searchResult')).at(-1)?.payload).toEqual({ total: 4, current: 2 });
   await search('edition', 'prev');
   expect((await messages(page, 'searchResult')).at(-1)?.payload.current).toBe(1);
   await search('Edition', 'find', true);
-  await expect(page.locator('.iv-search-hit')).toHaveCount(1);
+  await expect(page.locator('.pb-search-hit')).toHaveCount(1);
   await search('Lin', 'find');
   await expect(page.locator('details.frontmatter')).toHaveAttribute('open', '');
   await search('', 'clear');
-  await expect(page.locator('.iv-search-hit')).toHaveCount(0);
+  await expect(page.locator('.pb-search-hit')).toHaveCount(0);
 });
 test('L2-07 live reload preserves the viewport and SVG node identity', async ({ page }) => {
   await render(page, diagrams);
@@ -367,9 +367,9 @@ test('L2-08 theme palettes, contrast, widths and zoom', async ({ page }) => {
       const css = getComputedStyle(document.documentElement),
         s = getComputedStyle(document.body);
       return {
-        width: css.getPropertyValue('--iv-content-max-width'),
-        bg: css.getPropertyValue('--iv-bg'),
-        zoom: css.getPropertyValue('--iv-zoom'),
+        width: css.getPropertyValue('--pb-content-max-width'),
+        bg: css.getPropertyValue('--pb-bg'),
+        zoom: css.getPropertyValue('--pb-zoom'),
         fg: s.color,
         bgColor: s.backgroundColor,
         overflow: document.documentElement.scrollWidth - innerWidth,
@@ -566,10 +566,10 @@ test('L2-11 annotations survive three inserted lines and export review Markdown'
       markdown: fixture(gfm).replace('# Editorial', 'Inserted paragraph.\n\n\n# Editorial'),
     },
   });
-  await expect(page.locator('.iv-annotation')).toHaveCount(2);
+  await expect(page.locator('.pb-annotation')).toHaveCount(2);
   const positions = (await messages(page, 'annotationMutated')).at(-1)!.payload.positions!;
   const updated = original.map(note => ({ ...note, position: positions[note.id] }));
-  const review = await page.evaluate(() => window.__IVIEWER__.exportAnnotationsMarkdown!());
+  const review = await page.evaluate(() => window.__PEBLO__.exportAnnotationsMarkdown!());
   for (const [i, a] of updated.entries()) {
     expect(a.position.start).toBeGreaterThan(original[i].position.start);
     expect(await page.locator(`[data-annotation="${a.id}"]`).textContent()).toBe(a.quote.exact);

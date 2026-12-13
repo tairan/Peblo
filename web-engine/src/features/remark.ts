@@ -81,7 +81,7 @@ export class Remark {
   set(enabled: boolean) {
     this.enabled = enabled;
     this.form.hidden = true;
-    this.drawer.hidden = !enabled || location.protocol === 'iviewer-app:';
+    this.drawer.hidden = !enabled || location.protocol === 'peblo-app:';
     if (enabled) this.refreshList();
   }
   private refreshList() {
@@ -147,7 +147,7 @@ export class Remark {
     this.form.hidden = false;
   }
   restore(reportPositions = true) {
-    unwrap(this.root, '.iv-annotation');
+    unwrap(this.root, '.pb-annotation');
     if (!this.items.length) {
       this.refreshList();
       return;
@@ -161,7 +161,7 @@ export class Remark {
       if (!pos) continue;
       if (pos.start !== a.position.start || pos.end !== a.position.end) positions[a.id] = pos;
       a.position = pos;
-      for (const mark of markRange(this.root, pos.start, pos.end, 'iv-annotation', a.id))
+      for (const mark of markRange(this.root, pos.start, pos.end, 'pb-annotation', a.id))
         mark.title = a.comment;
     }
     this.refreshList();

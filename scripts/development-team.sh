@@ -6,7 +6,7 @@ if [[ -n ${DEVELOPMENT_TEAM:-} ]]; then
     exit 0
 fi
 if [[ -f macOS/Config/Local.xcconfig ]]; then
-    team=$(xcodebuild -project macOS/iViewer.xcodeproj -target iViewer -configuration Debug -showBuildSettings -json |
+    team=$(xcodebuild -project macOS/Peblo.xcodeproj -target Peblo -configuration Debug -showBuildSettings -json |
         python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["buildSettings"].get("DEVELOPMENT_TEAM", ""))')
     if [[ -n $team ]]; then echo "$team"; exit 0; fi
 fi

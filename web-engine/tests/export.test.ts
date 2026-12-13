@@ -38,7 +38,7 @@ it('maps F09 code borders, aligned cells and theme metrics into OOXML', async ()
   const root = document.createElement('main'); root.append(parsed.fragment);
   root.querySelectorAll('img').forEach(img => img.remove()); // Image bytes are exercised in WebKit.
   const css = document.documentElement.style;
-  css.setProperty('--iv-paragraph-gap', '0.75'); css.setProperty('--iv-line-height', '1.5'); css.setProperty('--iv-list-indent', '2');
+  css.setProperty('--pb-paragraph-gap', '0.75'); css.setProperty('--pb-line-height', '1.5'); css.setProperty('--pb-list-indent', '2');
   try {
     const zip = await JSZip.loadAsync(await buildDocx(root, parsed.tokens, { imageScale: 2, printBackground: true, paperSize: 'A4' }, async () => {}));
     const doc = xml(await zip.file('word/document.xml')!.async('string'));
@@ -50,7 +50,7 @@ it('maps F09 code borders, aligned cells and theme metrics into OOXML', async ()
     expect(styles).toContain('w:after="180"'); expect(styles).toContain('w:line="360"');
     expect(doc.getElementsByTagName('w:ilvl')[1].getAttribute('w:val')).toBe('1');
     expect(await zip.file('word/numbering.xml')!.async('string')).toContain('w:left="960"');
-  } finally { for (const key of ['paragraph-gap','line-height','list-indent']) css.removeProperty('--iv-' + key); }
+  } finally { for (const key of ['paragraph-gap','line-height','list-indent']) css.removeProperty('--pb-' + key); }
 });
 it('preserves malformed LaTeX as editable text', () => {
   const doc = xml(latexToOmml('\\invalid{'));

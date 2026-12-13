@@ -13,7 +13,7 @@ export class ReaderSearch {
     return this.hits[this.current]?.[0];
   }
   clear() {
-    unwrap(this.root, '.iv-search-hit');
+    unwrap(this.root, '.pb-search-hit');
     this.hits = [];
     this.current = -1;
     this.query = '';
@@ -47,7 +47,7 @@ export class ReaderSearch {
             stop = Math.min(node.length, match.index! + match[0].length - offset);
           fragment.append(node.data.slice(cursor, start));
           const mark = document.createElement('mark');
-          mark.className = 'iv-search-hit';
+          mark.className = 'pb-search-hit';
           mark.textContent = node.data.slice(start, stop);
           fragment.append(mark);
           this.hits[index].push(mark);
@@ -63,12 +63,12 @@ export class ReaderSearch {
       }
       this.current = Math.min(this.hits.length - 1, Math.max(0, restoreIndex ?? 0));
     } else if (this.hits.length) {
-      for (const hit of this.hits[this.current]) hit.classList.remove('iv-search-active');
+      for (const hit of this.hits[this.current]) hit.classList.remove('pb-search-active');
       this.current = (this.current + (action === 'prev' ? -1 : 1) + this.hits.length) % this.hits.length;
     }
     const group = this.hits[this.current] ?? [];
     for (const mark of group) {
-      mark.classList.add('iv-search-active');
+      mark.classList.add('pb-search-active');
       for (let p = mark.parentElement; p; p = p.parentElement)
         if (p instanceof HTMLDetailsElement) p.open = true;
     }

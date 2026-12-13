@@ -17,5 +17,5 @@ coverage/
 playwright-report/
 test-results/
 fixtures/07-large-5mb.md
-macOS/iViewer/Resources/WebApp/
-macOS/iViewerQuickLook/Resources/QuickLook/
+macOS/Peblo/Resources/WebApp/
+macOS/PebloQuickLook/Resources/QuickLook/

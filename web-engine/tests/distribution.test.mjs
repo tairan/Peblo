@@ -8,7 +8,7 @@ import { fontNotices } from '../../scripts/font-notices.mjs';
 
 it('accepts OFL for known font assets and rejects unrecognized output fonts', () => {
   expect(permits('OFL-1.1')).toBe(false);
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'iv-fonts-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-fonts-'));
   try {
     fs.symlinkSync(path.resolve('node_modules'), path.join(root, 'node_modules'), 'dir');
     const dist = path.join(root, 'dist');
@@ -24,7 +24,7 @@ it('accepts OFL for known font assets and rejects unrecognized output fonts', ()
 });
 
 it('provides both pixel densities for every required macOS icon size', () => {
-  const catalog = '../macOS/iViewer/Resources/Assets.xcassets/AppIcon.appiconset';
+  const catalog = '../macOS/Peblo/Resources/Assets.xcassets/AppIcon.appiconset';
   const { images } = JSON.parse(fs.readFileSync(path.join(catalog, 'Contents.json'), 'utf8'));
   expect(images).toHaveLength(10);
   for (const size of [16, 32, 128, 256, 512]) for (const scale of [1, 2]) {

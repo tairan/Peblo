@@ -90,7 +90,7 @@ function generateNotices(manifest) {
     else if (!fs.existsSync(file) || !fs.readFileSync(file).equals(Buffer.from(bytes))) throw Error(`Missing or stale ${file}. Regenerate with --write`);
   }
   output(path.join(root, 'THIRD_PARTY_NOTICES.txt'), notices);
-  for (const target of ['iViewer', 'iViewerQuickLook']) {
+  for (const target of ['Peblo', 'PebloQuickLook']) {
     const dir = path.join(root, 'macOS', target, 'Resources');
     output(path.join(dir, 'LICENSE'), license);
     output(path.join(dir, 'THIRD_PARTY_NOTICES.txt'), notices);
@@ -138,9 +138,9 @@ function audit() {
     if (!fs.existsSync(path.join(modules, name, 'package.json'))) violations.push(`${name}: missing installation`);
   }
   scan(modules);
-  const core = fileURLToPath(new URL('../macOS/iViewerCore', import.meta.url));
+  const core = fileURLToPath(new URL('../macOS/PebloCore', import.meta.url));
   const swift = JSON.parse(execFileSync('swift', ['package', '--package-path', core, 'dump-package'], { encoding: 'utf8' }));
-  if (swift.dependencies.length) violations.push('iViewerCore must use only system frameworks');
+  if (swift.dependencies.length) violations.push('PebloCore must use only system frameworks');
   try { generateNotices(manifest); } catch (error) { violations.push(error.message); }
   for (const message of violations) console.error(message);
   console.log(`Audited ${checked.size} installed packages. ${violations.length} violations.`);

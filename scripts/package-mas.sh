@@ -29,16 +29,16 @@ if [[ $upload == true ]]; then
 fi
 prepare_package
 work=$(mktemp -d "$PWD/build/mas.XXXXXX")
-archive="$work/iViewer.xcarchive"
+archive="$work/Peblo.xcarchive"
 if [[ $dry_run == true ]]; then
     signing=("${adhoc[@]}")
 else
     signing=(-xcconfig macOS/Config/AppStore.xcconfig "DEVELOPMENT_TEAM=$team"
-        "IVIEWER_APP_PROFILE=$MAS_APP_PROFILE" "IVIEWER_QUICKLOOK_PROFILE=$MAS_QUICKLOOK_PROFILE")
+        "PEBLO_APP_PROFILE=$MAS_APP_PROFILE" "PEBLO_QUICKLOOK_PROFILE=$MAS_QUICKLOOK_PROFILE")
 fi
 "${xcode[@]}" -derivedDataPath "$PWD/build/mas-dd" -archivePath "$archive" "${signing[@]}" archive
 app_path=$(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:ApplicationPath' "$archive/Info.plist")
-[[ $app_path == Applications/iViewer.app ]] || fail 'Expected a single application archive'
+[[ $app_path == Applications/Peblo.app ]] || fail 'Expected a single application archive'
 verify_package "$archive/Products/$app_path"
 echo "Verified archive: $archive"
 if [[ $dry_run == true ]]; then exit 0; fi
@@ -47,12 +47,12 @@ import plistlib, sys
 with open('macOS/ExportOptions/AppStore.plist', 'rb') as f:
     options = plistlib.load(f)
 options.update(teamID=sys.argv[2], provisioningProfiles={
-    'com.chieworks.iviewer': sys.argv[3], 'com.chieworks.iviewer.QuickLook': sys.argv[4]})
+    'com.chieworks.app.peblo': sys.argv[3], 'com.chieworks.app.peblo.QuickLook': sys.argv[4]})
 with open(sys.argv[1], 'wb') as f:
     plistlib.dump(options, f)
 PY
 xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$work/ExportOptions.plist" -exportPath "$work/export"
-pkg="$output_dir/iViewer-$version-mas.pkg"
+pkg="$output_dir/Peblo-$version-mas.pkg"
 installers=("$work/export/"*.pkg)
 [[ ${#installers[@]} == 1 && -s ${installers[0]} ]] || fail 'Expected one exported PKG'
 mv "${installers[0]}" "$pkg"
@@ -68,7 +68,7 @@ if [[ $upload == true ]]; then
         xcrun altool --upload-package "$pkg" --api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID" --p8-file-path "$ASC_KEY_PATH"
     else
         xcrun altool --upload-package "$pkg" --type macos --team-id "$team" --apple-id "${ASC_APP_ID:?Set the numeric App Store app ID}" \
-            --bundle-id com.chieworks.iviewer --bundle-version "$build_number" --bundle-short-version-string "$version" \
+            --bundle-id com.chieworks.app.peblo --bundle-version "$build_number" --bundle-short-version-string "$version" \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
     fi
 fi

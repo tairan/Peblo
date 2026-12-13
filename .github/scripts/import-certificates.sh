@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 umask 077
-keychain="$RUNNER_TEMP/iviewer-signing.keychain-db"
+keychain="$RUNNER_TEMP/peblo-signing.keychain-db"
 password=$(openssl rand -hex 32)
 p12=$(mktemp "$RUNNER_TEMP/signing.XXXXXX")
 trap 'rm -f "$p12"' EXIT

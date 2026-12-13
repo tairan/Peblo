@@ -9,7 +9,7 @@ from pathlib import Path
 
 version = sys.argv[1]
 base = Path('macOS/Config/Base.xcconfig')
-cask = Path('packaging/homebrew/iviewer.rb')
+cask = Path('packaging/homebrew/peblo.rb')
 package = Path('web-engine/package.json')
 manifest = json.loads(package.read_text())
 manifest['version'] = version
