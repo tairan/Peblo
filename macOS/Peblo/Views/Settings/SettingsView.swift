@@ -64,8 +64,8 @@ struct SettingsView: View {
         case .appearance:
             Form {
                 choices("Appearance", $preferences.values.appearance, ["System", "Light", "Dark"])
-                choices("Light theme", $preferences.values.lightTheme, SettingsValues.lightThemes)
-                choices("Dark theme", $preferences.values.darkTheme, SettingsValues.darkThemes)
+                themeChoices("Light theme", $preferences.values.lightTheme, .light)
+                themeChoices("Dark theme", $preferences.values.darkTheme, .dark)
                 Picker("Content width", selection: $preferences.values.render.contentWidth) {
                     Text("Adaptive").tag(Optional(0))
                     Text("Compact · 680 px").tag(Optional(680))
@@ -147,5 +147,12 @@ struct SettingsView: View {
     private func choices(_ label: String, _ selection: Binding<String>, _ values: [String]) -> some View {
         Picker(LocalizedStringKey(label), selection: selection) { ForEach(values, id: \.self) { Text(preferences.values.localized($0)).tag($0) } }
             .accessibilityIdentifier(label)
+    }
+    private func themeChoices(_ label: String, _ selection: Binding<String>, _ category: ThemeCategory) -> some View {
+        Picker(LocalizedStringKey(label), selection: selection) {
+            ForEach(SettingsValues.themes(in: category)) { theme in
+                Text(preferences.values.themeDisplayName(for: theme.id)).tag(theme.id)
+            }
+        }.accessibilityIdentifier(label)
     }
 }

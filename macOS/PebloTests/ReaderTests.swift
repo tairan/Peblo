@@ -611,18 +611,47 @@ final class ReaderTests: XCTestCase {
             XCTAssertTrue(try String(contentsOf: url, encoding: .utf8).contains("Shared clipboard document"))
         }
     }
+    func testThemeMetadataAndLocalizedNames() {
+        let expectedIDs = [
+            "github-light", "classic-serif", "academic-paper", "tech-spec", "apple-hig-light", "editorial-magazine",
+            "minimal-zen", "nord-light", "solarized-light", "catppuccin-latte", "gruvbox-light", "sepia-reading",
+            "github-dark", "apple-hig-dark", "nord-dark", "solarized-dark", "catppuccin-mocha", "dracula", "tokyo-night",
+            "one-dark", "gruvbox-dark", "rose-pine",
+        ]
+        XCTAssertEqual(SettingsValues.themeMetadata.map(\.id), expectedIDs)
+        XCTAssertEqual(Set(SettingsValues.themeMetadata.map(\.id)).count, 22)
+        XCTAssertEqual(SettingsValues.themes(in: .light).count, 12)
+        XCTAssertEqual(SettingsValues.themes(in: .dark).count, 10)
+        XCTAssertEqual(SettingsValues.lightThemes, SettingsValues.themes(in: .light).map(\.id))
+        XCTAssertEqual(SettingsValues.darkThemes, SettingsValues.themes(in: .dark).map(\.id))
+
+        var values = SettingsValues()
+        XCTAssertEqual(values.themeDisplayName(for: "tech-spec"), "Technical Spec")
+        XCTAssertEqual(values.themeDisplayName(for: "rose-pine"), "Rosé Pine")
+        XCTAssertEqual(values.themeDisplayName(for: "unknown-theme"), "Unknown Theme")
+        XCTAssertFalse(values.themeDisplayName(for: "unknown-theme").contains("Theme."))
+        values.language = "zh-Hans"
+        XCTAssertEqual(values.themeDisplayName(for: "tech-spec"), "技术规范")
+        XCTAssertEqual(values.themeDisplayName(for: "tokyo-night"), "Tokyo Night 夜色")
+        XCTAssertEqual(values.themeDisplayName(for: "rose-pine"), "Rosé Pine")
+        values.language = "fr"
+        XCTAssertEqual(values.effectiveLanguage, "en")
+        XCTAssertEqual(values.themeDisplayName(for: "tech-spec"), "Technical Spec")
+    }
+
     func testPreferencesRoundTripAndSystemThemeResolution() {
         let suite = UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let prefs = Preferences(defaults: defaults)
+        prefs.values.lightTheme = "tech-spec"
         prefs.values.darkTheme = "dracula"
         prefs.values.render.contentWidth = nil
         prefs.values.export.imageScale = 3
         let restored = Preferences(defaults: defaults).values
         XCTAssertEqual(restored, prefs.values)
         XCTAssertEqual(restored.resolved(dark: true, zoom: 1.5).theme, "dracula")
-        XCTAssertEqual(restored.resolved(dark: false, zoom: nil).theme, "github-light")
+        XCTAssertEqual(restored.resolved(dark: false, zoom: nil).theme, "tech-spec")
     }
 }
 @MainActor

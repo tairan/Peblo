@@ -38,8 +38,8 @@ private struct ReaderTool: View {
             case "Theme":
                 Menu {
                     Button("Follow System Appearance") { prefs.values.appearance = "System" }
-                    themes("Light", SettingsValues.lightThemes)
-                    themes("Dark", SettingsValues.darkThemes)
+                    themes("Light", .light)
+                    themes("Dark", .dark)
                 } label: {
                     Label("Theme", systemImage: "circle.lefthalf.filled")
                 }
@@ -71,11 +71,11 @@ private struct ReaderTool: View {
         }.environment(\.locale, prefs.values.locale).buttonStyle(.borderless).labelStyle(.iconOnly).disabled(
             tab.document == nil && !["Sidebar", "Open…", "Theme"].contains(tool))
     }
-    private func themes(_ group: String, _ names: [String]) -> some View {
+    private func themes(_ group: String, _ category: ThemeCategory) -> some View {
         Menu(LocalizedStringKey(group)) {
-            ForEach(names, id: \.self) { name in
-                Button(name) {
-                    if group == "Light" { prefs.values.lightTheme = name } else { prefs.values.darkTheme = name }
+            ForEach(SettingsValues.themes(in: category)) { theme in
+                Button(prefs.values.themeDisplayName(for: theme.id)) {
+                    if category == .light { prefs.values.lightTheme = theme.id } else { prefs.values.darkTheme = theme.id }
                     prefs.values.appearance = group
                 }
             }
