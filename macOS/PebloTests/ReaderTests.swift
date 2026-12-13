@@ -611,18 +611,95 @@ final class ReaderTests: XCTestCase {
             XCTAssertTrue(try String(contentsOf: url, encoding: .utf8).contains("Shared clipboard document"))
         }
     }
+    func testThemeMetadataAndLocalizedNames() {
+        let expectedIDs = [
+            "github-light", "classic-serif", "academic-paper", "tech-spec", "apple-hig-light", "editorial-magazine",
+            "minimal-zen", "nord-light", "solarized-light", "catppuccin-latte", "gruvbox-light", "sepia-reading",
+            "github-dark", "apple-hig-dark", "nord-dark", "solarized-dark", "catppuccin-mocha", "dracula", "tokyo-night",
+            "one-dark", "gruvbox-dark", "rose-pine",
+        ]
+        XCTAssertEqual(SettingsValues.themeMetadata.map(\.id), expectedIDs)
+        XCTAssertEqual(Set(SettingsValues.themeMetadata.map(\.id)).count, 22)
+        XCTAssertEqual(SettingsValues.themes(in: .light).count, 12)
+        XCTAssertEqual(SettingsValues.themes(in: .dark).count, 10)
+        XCTAssertEqual(SettingsValues.lightThemes, SettingsValues.themes(in: .light).map(\.id))
+        XCTAssertEqual(SettingsValues.darkThemes, SettingsValues.themes(in: .dark).map(\.id))
+
+        var values = SettingsValues()
+        values.language = "en"
+        XCTAssertEqual(values.themeDisplayName(for: "tech-spec"), "Technical Spec")
+        XCTAssertEqual(values.themeDisplayName(for: "rose-pine"), "Rosé Pine")
+        XCTAssertEqual(values.themeDisplayName(for: "unknown-theme"), "Unknown Theme")
+        XCTAssertFalse(values.themeDisplayName(for: "unknown-theme").contains("Theme."))
+        values.language = "zh-Hans"
+        XCTAssertEqual(values.themeDisplayName(for: "tech-spec"), "技术规范")
+        XCTAssertEqual(values.themeDisplayName(for: "tokyo-night"), "Tokyo Night 夜色")
+        XCTAssertEqual(values.themeDisplayName(for: "rose-pine"), "Rosé Pine")
+        values.language = "fr"
+        XCTAssertEqual(values.effectiveLanguage, "en")
+        XCTAssertEqual(values.themeDisplayName(for: "tech-spec"), "Technical Spec")
+    }
+
     func testPreferencesRoundTripAndSystemThemeResolution() {
         let suite = UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let prefs = Preferences(defaults: defaults)
+        prefs.values.lightTheme = "tech-spec"
         prefs.values.darkTheme = "dracula"
         prefs.values.render.contentWidth = nil
         prefs.values.export.imageScale = 3
         let restored = Preferences(defaults: defaults).values
         XCTAssertEqual(restored, prefs.values)
         XCTAssertEqual(restored.resolved(dark: true, zoom: 1.5).theme, "dracula")
-        XCTAssertEqual(restored.resolved(dark: false, zoom: nil).theme, "github-light")
+        XCTAssertEqual(restored.resolved(dark: false, zoom: nil).theme, "tech-spec")
+    }
+
+    func testSettingsValuesDecodesLegacySettingsWithoutThemeIDs() throws {
+        var values = SettingsValues()
+        values.language = "zh-Hans"
+        values.autoReload = false
+        values.restoreWindows = false
+        values.largeDocumentKB = 2048
+        values.appearance = "Dark"
+        values.render.theme = "dracula"
+        values.render.zoom = 1.25
+        values.render.contentWidth = nil
+        values.render.bodyFont = "Avenir Next"
+        values.render.chineseFont = "Songti SC"
+        values.render.codeFont = "Menlo"
+        values.render.lineNumbers = true
+        values.render.wrapCode = true
+        values.render.showFrontmatter = false
+        values.render.disabledDiagrams = ["mermaid", "vega"]
+        values.render.largeDocumentKB = 2048
+        values.render.language = "zh-Hans"
+        values.render.printBackground = false
+        values.export.imageScale = 4
+        values.export.paperSize = "Letter"
+        values.export.printBackground = false
+        values.revealExport = true
+        values.printMargin = 18
+
+        let encoded = try JSONEncoder().encode(values)
+        var legacyJSON = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        legacyJSON.removeValue(forKey: "lightTheme")
+        legacyJSON.removeValue(forKey: "darkTheme")
+        let legacyData = try JSONSerialization.data(withJSONObject: legacyJSON)
+        let restored = try JSONDecoder().decode(SettingsValues.self, from: legacyData)
+
+        XCTAssertEqual(restored.language, values.language)
+        XCTAssertEqual(restored.autoReload, values.autoReload)
+        XCTAssertEqual(restored.restoreWindows, values.restoreWindows)
+        XCTAssertEqual(restored.largeDocumentKB, values.largeDocumentKB)
+        XCTAssertEqual(restored.appearance, values.appearance)
+        XCTAssertEqual(restored.render, values.render)
+        XCTAssertEqual(restored.export, values.export)
+        XCTAssertEqual(restored.revealExport, values.revealExport)
+        XCTAssertEqual(restored.printMargin, values.printMargin)
+        XCTAssertEqual(restored.lightTheme, "github-light")
+        XCTAssertEqual(restored.darkTheme, "dracula")
+        XCTAssertEqual(restored.resolved(dark: true, zoom: nil).theme, "dracula")
     }
 }
 @MainActor
