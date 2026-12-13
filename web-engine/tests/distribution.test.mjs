@@ -7,6 +7,64 @@ import path from 'node:path';
 import { permits } from '../../scripts/audit-licenses.mjs';
 import { fontNotices } from '../../scripts/font-notices.mjs';
 
+const PNG_SIGNATURE = Buffer.from('89504e470d0a1a0a', 'hex');
+
+function crc32(buffer) {
+  let crc = 0xffffffff;
+  for (const byte of buffer) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc >>> 1) ^ ((crc & 1) * 0xedb88320);
+    }
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function parsePng(png) {
+  if (png.length < PNG_SIGNATURE.length || !png.subarray(0, 8).equals(PNG_SIGNATURE)) {
+    throw new Error('invalid PNG signature');
+  }
+  let offset = PNG_SIGNATURE.length;
+  let ihdr;
+  let sawIdat = false;
+  let sawIend = false;
+  while (offset < png.length) {
+    if (png.length - offset < 12) throw new Error('truncated PNG chunk header');
+    const length = png.readUInt32BE(offset);
+    const typeBytes = png.subarray(offset + 4, offset + 8);
+    const type = typeBytes.toString('ascii');
+    if (!/^[A-Za-z]{4}$/.test(type)) throw new Error('invalid PNG chunk type');
+    const end = offset + 12 + length;
+    if (end > png.length) throw new Error('truncated PNG chunk');
+    const chunkData = png.subarray(offset + 8, offset + 8 + length);
+    const expectedCrc = png.readUInt32BE(offset + 8 + length);
+    const actualCrc = crc32(Buffer.concat([typeBytes, chunkData]));
+    if (actualCrc !== expectedCrc) throw new Error(`invalid ${type} CRC`);
+    if (offset === PNG_SIGNATURE.length && type !== 'IHDR') throw new Error('PNG does not start with IHDR');
+    if (type === 'IHDR') {
+      if (ihdr || length !== 13) throw new Error('invalid IHDR length');
+      ihdr = [
+        png.readUInt32BE(offset + 8), png.readUInt32BE(offset + 12), png[offset + 16],
+        png[offset + 17], png[offset + 18], png[offset + 19], png[offset + 20],
+      ];
+    } else if (type === 'IDAT') {
+      sawIdat = true;
+    } else if (type === 'IEND') {
+      if (length !== 0) throw new Error('non-empty IEND');
+      if (end !== png.length) throw new Error('data after IEND');
+      sawIend = true;
+      offset = end;
+      break;
+    }
+    offset = end;
+  }
+  if (!ihdr) throw new Error('PNG has no IHDR');
+  if (!sawIdat) throw new Error('PNG has no IDAT');
+  if (!sawIend) throw new Error('PNG has no IEND');
+  if (offset !== png.length) throw new Error('PNG has trailing data');
+  return ihdr;
+}
+
 it('accepts OFL for known font assets and rejects unrecognized output fonts', () => {
   expect(permits('OFL-1.1')).toBe(false);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-fonts-'));
@@ -31,9 +89,7 @@ it('provides the checked-in RGBA source and every required macOS icon asset', ()
   expect(crypto.createHash('sha256').update(sourcePng).digest('hex')).toBe(
     '68f698e857dacbae259ea8daeb98f7657b28d615d53d3b5b610f0413eaf90cbe',
   );
-  expect(sourcePng.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
-  expect([sourcePng.readUInt32BE(16), sourcePng.readUInt32BE(20)]).toEqual([1254, 1254]);
-  expect([sourcePng[24], sourcePng[25]]).toEqual([8, 6]);
+  expect(parsePng(sourcePng)).toEqual([1254, 1254, 8, 6, 0, 0, 0]);
 
   const { images } = JSON.parse(fs.readFileSync(path.join(catalog, 'Contents.json'), 'utf8'));
   const expected = [];
@@ -50,8 +106,14 @@ it('provides the checked-in RGBA source and every required macOS icon asset', ()
   for (const image of expected) {
     const png = fs.readFileSync(path.join(catalog, image.filename));
     const pixels = Number(image.size.split('x')[0]) * (image.scale === '2x' ? 2 : 1);
-    expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
-    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([pixels, pixels]);
-    expect([png[24], png[25]]).toEqual([8, 6]);
+    expect(parsePng(png).slice(0, 4)).toEqual([pixels, pixels, 8, 6]);
   }
+});
+
+it('rejects truncated and corrupt PNG chunks', () => {
+  const source = fs.readFileSync('../scripts/app-icon-source.png');
+  expect(() => parsePng(source.subarray(0, source.length - 12))).toThrow(/IEND|truncated/);
+  const corrupt = Buffer.from(source);
+  corrupt[29] ^= 1;
+  expect(() => parsePng(corrupt)).toThrow(/CRC/);
 });

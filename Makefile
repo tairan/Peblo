@@ -14,7 +14,7 @@ bootstrap:
 	node scripts/generate-large-fixture.mjs
 
 verify-app-icon:
-	python3 scripts/verify_app_icon.py
+	python3 -B scripts/generate-app-icon.py --check
 
 web:
 	scripts/build-web.sh

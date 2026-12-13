@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Generate the macOS app icon assets from the checked-in source image."""
+import hashlib
 import json
+import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -21,32 +24,74 @@ def write_catalog(catalog, icons):
     (icons / 'Contents.json').write_text(json.dumps({'images': expected_images(), 'info': INFO}, indent=2) + '\n')
 
 
+def build_catalog(scratch_root):
+    scratch_catalog = scratch_root / 'Assets.xcassets'
+    scratch_icons = scratch_catalog / 'AppIcon.appiconset'
+    write_catalog(scratch_catalog, scratch_icons)
+    master = scratch_root / 'master.png'
+    shutil.copyfile(SOURCE, master)
+    for image in expected_images():
+        size = int(image['size'].split('x', 1)[0]) * (2 if image['scale'] == '2x' else 1)
+        subprocess.run(
+            ['sips', '-z', str(size), str(size), str(master), '--out', str(scratch_icons / image['filename'])],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+    verify_catalog(scratch_icons)
+    return scratch_catalog, scratch_icons
+
+
+def compare_catalog(expected_icons):
+    verify_catalog(ICONS)
+    for image in expected_images():
+        current = ICONS / image['filename']
+        expected = expected_icons / image['filename']
+        current_hash = hashlib.sha256(current.read_bytes()).hexdigest()
+        expected_hash = hashlib.sha256(expected.read_bytes()).hexdigest()
+        if current_hash != expected_hash:
+            raise ValueError(f'{current} does not match the generated icon source')
+
+
+def check():
+    verify_source(SOURCE)
+    with tempfile.TemporaryDirectory(prefix='.app-icon-check.', dir=CATALOG.parent) as scratch:
+        _, scratch_icons = build_catalog(Path(scratch))
+        compare_catalog(scratch_icons)
+
+
+def replace_icons(scratch_icons, scratch_catalog):
+    CATALOG.mkdir(parents=True, exist_ok=True)
+    os.replace(scratch_catalog / 'Contents.json', CATALOG / 'Contents.json')
+    backup = None
+    try:
+        if ICONS.exists():
+            backup = Path(tempfile.mkdtemp(prefix='.AppIcon.backup.', dir=CATALOG))
+            backup.rmdir()
+            ICONS.rename(backup)
+        scratch_icons.rename(ICONS)
+    except BaseException:
+        if backup is not None and backup.exists() and not ICONS.exists():
+            backup.rename(ICONS)
+        raise
+    if backup is not None:
+        shutil.rmtree(backup)
+
+
 def generate():
     verify_source(SOURCE)
-    with tempfile.TemporaryDirectory() as scratch:
-        scratch_root = Path(scratch)
-        scratch_catalog = scratch_root / 'Assets.xcassets'
-        scratch_icons = scratch_catalog / 'AppIcon.appiconset'
-        write_catalog(scratch_catalog, scratch_icons)
-        master = scratch_root / 'master.png'
-        shutil.copyfile(SOURCE, master)
-        for image in expected_images():
-            size = int(image['size'].split('x', 1)[0]) * (2 if image['scale'] == '2x' else 1)
-            subprocess.run(
-                ['sips', '-z', str(size), str(size), str(master), '--out', str(scratch_icons / image['filename'])],
-                check=True,
-                stdout=subprocess.DEVNULL,
-            )
-        verify_catalog(scratch_icons)
-
-        CATALOG.mkdir(parents=True, exist_ok=True)
-        (CATALOG / 'Contents.json').write_bytes((scratch_catalog / 'Contents.json').read_bytes())
-        if ICONS.exists():
-            shutil.rmtree(ICONS)
-        shutil.copytree(scratch_icons, ICONS)
+    CATALOG.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='.app-icon-generation.', dir=CATALOG.parent) as scratch:
+        scratch_catalog, scratch_icons = build_catalog(Path(scratch))
+        replace_icons(scratch_icons, scratch_catalog)
 
 
 def main():
+    if len(sys.argv) == 2 and sys.argv[1] == '--check':
+        check()
+        print('App icon source and 10 derived assets are valid')
+        return
+    if len(sys.argv) != 1:
+        raise SystemExit('Usage: generate-app-icon.py [--check]')
     generate()
     print('Generated and verified 10 macOS app icon assets')
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify the checked-in source and generated macOS app icon assets."""
+import binascii
 import hashlib
 import json
 import struct
@@ -25,13 +26,59 @@ def expected_images():
     ]
 
 
-def png_info(path):
+def parse_png(path):
     data = path.read_bytes()
-    if data[:8] != PNG_SIGNATURE:
+    if len(data) < len(PNG_SIGNATURE) or data[:8] != PNG_SIGNATURE:
         raise ValueError(f'{path} is not a PNG')
-    if len(data) < 29 or data[12:16] != b'IHDR':
-        raise ValueError(f'{path} has no PNG IHDR chunk')
-    return struct.unpack('>IIBBBBB', data[16:29])
+
+    offset = len(PNG_SIGNATURE)
+    ihdr = None
+    saw_idat = False
+    saw_iend = False
+    while offset < len(data):
+        if len(data) - offset < 12:
+            raise ValueError(f'{path} has a truncated PNG chunk header')
+        length = struct.unpack_from('>I', data, offset)[0]
+        chunk_type = data[offset + 4:offset + 8]
+        if not all(byte in b'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz' for byte in chunk_type):
+            raise ValueError(f'{path} has an invalid PNG chunk type')
+        chunk_end = offset + 12 + length
+        if chunk_end > len(data):
+            raise ValueError(f'{path} has a truncated PNG chunk')
+        chunk_data_end = offset + 8 + length
+        chunk_data = data[offset + 8:chunk_data_end]
+        expected_crc = struct.unpack_from('>I', data, chunk_data_end)[0]
+        actual_crc = binascii.crc32(chunk_type + chunk_data) & 0xffffffff
+        if actual_crc != expected_crc:
+            raise ValueError(f'{path} has an invalid {chunk_type.decode("ascii")} CRC')
+
+        if offset == len(PNG_SIGNATURE) and chunk_type != b'IHDR':
+            raise ValueError(f'{path} does not start with an IHDR chunk')
+        if chunk_type == b'IHDR':
+            if ihdr is not None or length != 13:
+                raise ValueError(f'{path} has an invalid IHDR length')
+            ihdr = struct.unpack('>IIBBBBB', chunk_data)
+        elif chunk_type == b'IDAT':
+            saw_idat = True
+        elif chunk_type == b'IEND':
+            if length != 0:
+                raise ValueError(f'{path} has a non-empty IEND chunk')
+            offset = chunk_end
+            if offset != len(data):
+                raise ValueError(f'{path} has data after IEND')
+            saw_iend = True
+            break
+        offset = chunk_end
+    else:
+        raise ValueError(f'{path} has no IEND chunk')
+
+    if ihdr is None:
+        raise ValueError(f'{path} has no IHDR chunk')
+    if not saw_idat:
+        raise ValueError(f'{path} has no IDAT chunk')
+    if not saw_iend:
+        raise ValueError(f'{path} has no IEND chunk')
+    return ihdr
 
 
 def verify_source(source):
@@ -40,7 +87,7 @@ def verify_source(source):
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
     if digest != SOURCE_SHA256:
         raise ValueError(f'{source} SHA-256 is {digest}, expected {SOURCE_SHA256}')
-    width, height, bit_depth, color_type, compression, filter_method, interlace = png_info(source)
+    width, height, bit_depth, color_type, compression, filter_method, interlace = parse_png(source)
     if (width, height) != SOURCE_SIZE:
         raise ValueError(f'{source} is {width}x{height}, expected {SOURCE_SIZE[0]}x{SOURCE_SIZE[1]}')
     if (bit_depth, color_type) != (8, 6):
@@ -68,7 +115,7 @@ def verify_catalog(icons):
 
     for image in images:
         path = icons / image['filename']
-        width, height, bit_depth, color_type, *_ = png_info(path)
+        width, height, bit_depth, color_type, *_ = parse_png(path)
         size = int(image['size'].split('x', 1)[0]) * (2 if image['scale'] == '2x' else 1)
         if (width, height) != (size, size):
             raise ValueError(f'{path} is {width}x{height}, expected {size}x{size}')
