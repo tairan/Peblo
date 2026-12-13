@@ -103,6 +103,10 @@ final class ReaderTests: XCTestCase {
         XCTAssertFalse(state.isExpanded("remove"))
         XCTAssertFalse(state.isExpanded("old"))
         XCTAssertFalse(state.isExpanded("new"))
+        state.setExpanded(true, for: "remove")
+        state.setExpanded(true, for: "old")
+        XCTAssertFalse(state.isExpanded("remove"))
+        XCTAssertFalse(state.isExpanded("old"))
         state.setExpanded(true, for: "leaf")
         XCTAssertFalse(state.isExpanded("leaf"))
     }
