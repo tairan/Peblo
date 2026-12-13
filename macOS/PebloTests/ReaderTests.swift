@@ -654,6 +654,52 @@ final class ReaderTests: XCTestCase {
         XCTAssertEqual(restored.resolved(dark: true, zoom: 1.5).theme, "dracula")
         XCTAssertEqual(restored.resolved(dark: false, zoom: nil).theme, "tech-spec")
     }
+
+    func testSettingsValuesDecodesLegacySettingsWithoutThemeIDs() throws {
+        var values = SettingsValues()
+        values.language = "zh-Hans"
+        values.autoReload = false
+        values.restoreWindows = false
+        values.largeDocumentKB = 2048
+        values.appearance = "Dark"
+        values.render.theme = "legacy-theme"
+        values.render.zoom = 1.25
+        values.render.contentWidth = nil
+        values.render.bodyFont = "Avenir Next"
+        values.render.chineseFont = "Songti SC"
+        values.render.codeFont = "Menlo"
+        values.render.lineNumbers = true
+        values.render.wrapCode = true
+        values.render.showFrontmatter = false
+        values.render.disabledDiagrams = ["mermaid", "vega"]
+        values.render.largeDocumentKB = 2048
+        values.render.language = "zh-Hans"
+        values.render.printBackground = false
+        values.export.imageScale = 4
+        values.export.paperSize = "Letter"
+        values.export.printBackground = false
+        values.revealExport = true
+        values.printMargin = 18
+
+        let encoded = try JSONEncoder().encode(values)
+        var legacyJSON = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        legacyJSON.removeValue(forKey: "lightTheme")
+        legacyJSON.removeValue(forKey: "darkTheme")
+        let legacyData = try JSONSerialization.data(withJSONObject: legacyJSON)
+        let restored = try JSONDecoder().decode(SettingsValues.self, from: legacyData)
+
+        XCTAssertEqual(restored.language, values.language)
+        XCTAssertEqual(restored.autoReload, values.autoReload)
+        XCTAssertEqual(restored.restoreWindows, values.restoreWindows)
+        XCTAssertEqual(restored.largeDocumentKB, values.largeDocumentKB)
+        XCTAssertEqual(restored.appearance, values.appearance)
+        XCTAssertEqual(restored.render, values.render)
+        XCTAssertEqual(restored.export, values.export)
+        XCTAssertEqual(restored.revealExport, values.revealExport)
+        XCTAssertEqual(restored.printMargin, values.printMargin)
+        XCTAssertEqual(restored.lightTheme, "github-light")
+        XCTAssertEqual(restored.darkTheme, "github-dark")
+    }
 }
 @MainActor
 private final class SchemeProbe: NSObject, WKURLSchemeTask {

@@ -28,6 +28,35 @@ struct SettingsValues: Codable, Equatable {
     var revealExport = false
     var printMargin: Double?
 
+    private enum CodingKeys: String, CodingKey {
+        case language
+        case autoReload
+        case restoreWindows
+        case largeDocumentKB
+        case appearance
+        case lightTheme
+        case darkTheme
+        case render
+        case export
+        case revealExport
+        case printMargin
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        language = try container.decode(String.self, forKey: .language)
+        autoReload = try container.decode(Bool.self, forKey: .autoReload)
+        restoreWindows = try container.decode(Bool.self, forKey: .restoreWindows)
+        largeDocumentKB = try container.decode(Int.self, forKey: .largeDocumentKB)
+        appearance = try container.decode(String.self, forKey: .appearance)
+        lightTheme = try container.decodeIfPresent(String.self, forKey: .lightTheme) ?? "github-light"
+        darkTheme = try container.decodeIfPresent(String.self, forKey: .darkTheme) ?? "github-dark"
+        render = try container.decode(RenderPreferences.self, forKey: .render)
+        export = try container.decode(ExportOptions.self, forKey: .export)
+        revealExport = try container.decode(Bool.self, forKey: .revealExport)
+        printMargin = try container.decodeIfPresent(Double.self, forKey: .printMargin)
+    }
+
     static let themeMetadata = [
         ThemeMetadata(id: "github-light", category: .light, englishName: "GitHub Light"),
         ThemeMetadata(id: "classic-serif", category: .light, englishName: "Classic Serif"),
