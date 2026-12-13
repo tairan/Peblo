@@ -79,6 +79,7 @@
 "Compact · 680 px" = "紧凑 · 680 px";
 "Medium · 820 px" = "适中 · 820 px";
 "Wide · 1080 px" = "宽屏 · 1080 px";
+"Adaptive" = "自适应";
 "Full" = "全宽";
 "Default zoom" = "默认缩放";
 "Body Latin" = "西文字体";

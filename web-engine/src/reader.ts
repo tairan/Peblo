@@ -151,7 +151,8 @@ export function attachReader(root: HTMLElement, transport: Transport = post) {
     try {
       if (mode !== 'rendered') {
         host = document.createElement('main');
-        host.style.cssText = 'position:absolute;left:-200vw;top:0;width:820px';
+        host.style.cssText = 'position:absolute;left:-200vw;top:0';
+        host.style.width = getComputedStyle(root).width;
         document.body.append(host);
         const parsed = parse(doc.markdown);
         documentTokens = parsed.tokens;

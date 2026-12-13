@@ -221,39 +221,125 @@ function renderActivity(lines: string[], dark: boolean, title?: string): string 
   return graphSvg(nodes, edges, dark, title);
 }
 
-function renderSequence(lines: string[], dark: boolean, title?: string): string {
-  const participants: { id: string; label: string; kind: string }[] = [], messages: { from: string; to: string; label: string; arrow: string }[] = [], notes: { at: string; label: string }[] = [], dividers: string[] = [];
-  const add = (id: string, label = id, kind = 'participant') => { if (!participants.some(p => p.id === id)) participants.push({ id, label, kind }); };
-  for (const line of lines) {
+type SequenceRow =
+  | { kind: 'message'; from: string; to: string; arrow: string; label: string }
+  | { kind: 'note'; side: string; at: string; label: string }
+  | { kind: 'divider'; label: string };
+
+function renderSequence(lines: string[], dark: boolean, title: string | undefined, source: string): string {
+  const participants = new Map<string, { label: string; actor: boolean }>();
+  const rows: SequenceRow[] = [];
+  const add = (id: string, label = id, actor = false) => {
+    if (!participants.has(id)) participants.set(id, { label, actor });
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const note = line.match(/^note\s+(left|right|over)\s+(?:of\s+)?([^:]+?)(?:\s*:\s*(.*))?$/i);
+    if (note) {
+      let label = note[3];
+      if (label === undefined) {
+        const start = ++i;
+        while (i < lines.length && !/^end\s*note$/i.test(lines[i])) i++;
+        if (i === lines.length) throw Error('PlantUML note is missing its end note');
+        label = lines.slice(start, i).join('\n');
+      }
+      rows.push({ kind: 'note', side: note[1].toLowerCase(), at: cleanName(note[2]), label });
+      continue;
+    }
     const declaration = line.match(/^(participant|actor|boundary|control|entity|database|collections|queue)\s+(?:"([^"]+)"\s+as\s+)?(.+)$/i);
-    if (declaration) { add(declaration[3].trim(), declaration[2] ?? declaration[3].trim(), declaration[1].toLowerCase()); continue; }
-    const divider = line.match(/^==\s*(.*?)\s*==$/); if (divider) { dividers.push(divider[1]); continue; }
-    const note = line.match(/^note\s+(?:left|right|over)\s+(?:of\s+)?(.+?)\s*:\s*(.+)$/i); if (note) { notes.push({ at: cleanName(note[1]), label: note[2] }); continue; }
+    if (declaration) { add(declaration[3].trim(), declaration[2] ?? declaration[3].trim(), declaration[1].toLowerCase() === 'actor'); continue; }
+    const divider = line.match(/^==\s*(.*?)\s*==$/); if (divider) { rows.push({ kind: 'divider', label: divider[1] }); continue; }
     const message = line.match(/^(.+?)\s*(-->>|->>|-->|->x|->|<--|<-|o->|->o|--x|<-x)\s*(.+?)(?:\s*:\s*(.*))?$/);
-    if (message) { const from = cleanName(message[1]), to = cleanName(message[3]); add(from); add(to); messages.push({ from, to, arrow: message[2], label: message[4] ?? '' }); continue; }
+    if (message) { const from = cleanName(message[1]), to = cleanName(message[3]); add(from); add(to); rows.push({ kind: 'message', from, to, arrow: message[2], label: message[4] ?? '' }); continue; }
     if (/^(?:activate|deactivate|alt|else|opt|loop|group|par|break|critical|end|usecase|node|cloud|folder|component|rectangle|package|state)\b/i.test(line)) continue;
     throw Error(`Sequence statement is not understood: ${line}`);
   }
-  if (!participants.length || !messages.length) throw Error('Sequence diagram needs participants and messages');
-  const width = Math.max(360, participants.length * 170 + 80), top = title ? 46 : 24, row = 54, bottom = top + 72 + messages.length * row + 42;
-  const color = ink(dark), line = border(dark), body = fill(dark), hi = accent(dark), x = new Map(participants.map((p, i) => [p.id, 55 + i * 170]));
+  if (!rows.some(row => row.kind === 'message')) throw Error('Sequence diagram needs participants and messages');
+
+  const colors = new Map([...source.matchAll(/^\s*skinparam\s+(\w+)\s+(#[a-f\d]{6})\s*$/gim)]
+    .map(match => [match[1].toLowerCase(), match[2]]));
+  const color = colors.get('defaultfontcolor') ?? ink(dark);
+  const line = colors.get('arrowcolor') ?? border(dark);
+  const body = colors.get('participantbackgroundcolor') ?? fill(dark);
+  const split = (label: string) => label.split(/\\n|\n/);
+  const measure = (label: string) => Math.max(...split(label).map(part =>
+    [...part].reduce((w, c) => w + (/[^\x00-\x7f]|[MW@]/.test(c) ? 13 : 7), 0)));
+  const people = [...participants].map(([id, p]) => ({ ...p, id, width: Math.max(108, measure(p.label) + 24) }));
+  const x = new Map<string, number>();
+  const top = title ? 46 : 16;
+  const header = Math.max(40, ...people.map(p => split(p.label).length * 15 + (p.actor ? 44 : 10)));
+  let right = 16;
+  for (const person of people) {
+    let center = right + person.width / 2;
+    for (const row of rows) {
+      if (row.kind !== 'message') continue;
+      const other = row.from === person.id ? row.to : row.to === person.id ? row.from : undefined;
+      if (other && x.has(other)) center = Math.max(center, x.get(other)! + measure(row.label) + 24);
+    }
+    x.set(person.id, center);
+    right = center + person.width / 2 + 20;
+  }
+  let left = 0, y = top + header + 16;
+  const content: string[] = [];
+  const dividers: { label: string; y: number }[] = [];
+  for (const row of rows) {
+    const h = split(row.label).length * 15;
+    const w = measure(row.label) + 24;
+    if (row.kind === 'divider') {
+      dividers.push({ label: row.label, y });
+      y += h + 26;
+    } else if (row.kind === 'note') {
+      const anchors = row.at.split(',').map(id => x.get(cleanName(id)) ?? right / 2);
+      const anchor = (Math.min(...anchors) + Math.max(...anchors)) / 2;
+      const start = anchor + (row.side === 'right' ? 12 : row.side === 'left' ? -w - 12 : -w / 2);
+      left = Math.min(left, start - 12);
+      right = Math.max(right, start + w + 12);
+      content.push(`<rect x="${start}" y="${y}" width="${w}" height="${h + 16}" fill="${colors.get('notebackgroundcolor') ?? (dark ? '#4c4930' : '#fff5bd')}" stroke="${colors.get('notebordercolor') ?? line}"/>`,
+        textLines(row.label, start + 12, y + 20, colors.get('notefontcolor') ?? color, 'start', 12));
+      y += h + 32;
+    } else {
+      const from = x.get(row.from)!, to = x.get(row.to)!;
+      const self = from === to;
+      const labelX = self ? from + 8 : (from + to) / 2;
+      left = Math.min(left, self ? from - 10 : labelX - w / 2);
+      right = Math.max(right, self ? from + Math.max(w, 54) : labelX + w / 2);
+      content.push(textLines(row.label, labelX, y + 12, colors.get('arrowfontcolor') ?? color, self ? 'start' : 'middle', 12));
+      y += h + 6;
+      const d = self ? `M${from} ${y}h40v20h-40` : `M${from} ${y}H${to}`;
+      content.push(`<path d="${d}" fill="none" stroke="${line}" marker-end="url(#plantuml-sequence-arrow)" ${row.arrow.includes('--') ? 'stroke-dasharray="6 4"' : ''}/>`);
+      y += self ? 44 : 26;
+    }
+  }
+  const width = Math.max(360, right - left, measure(title ?? '') * 1.4 + 24);
+  const mid = left + width / 2;
   const marker = '<defs><marker id="plantuml-sequence-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="' + line + '"/></marker></defs>';
-  let bodySvg = title ? textLines(title, width / 2, 20, hi, 'middle', 16) : '';
-  participants.forEach(p => { const px = x.get(p.id)!; bodySvg += `<line x1="${px}" y1="${top + 45}" x2="${px}" y2="${bottom - 32}" stroke="${line}" stroke-dasharray="5 5"/>`; bodySvg += p.kind === 'actor' ? `<circle cx="${px}" cy="${top + 7}" r="7" fill="${body}" stroke="${line}"/><path d="M${px} ${top + 14}v18m-13-9h26m-17 23 4-14 5 14" fill="none" stroke="${line}"/>` : `<rect x="${px - 49}" y="${top}" width="98" height="38" rx="4" fill="${body}" stroke="${line}"/>`; bodySvg += textLines(p.label, px, top + (p.kind === 'actor' ? 51 : 24), color, 'middle', 12); });
-  messages.forEach((m, i) => { const from = x.get(m.from)!, to = x.get(m.to)!, y = top + 80 + i * row; const self = from === to; const d = self ? `M${from} ${y}h30v22h-30` : `M${from} ${y}H${to}`; const direction = 'marker-end="url(#plantuml-sequence-arrow)"'; bodySvg += `<path d="${d}" fill="none" stroke="${line}" ${direction} ${m.arrow.includes('--') ? 'stroke-dasharray="6 4"' : ''}/>${m.label ? textLines(m.label, self ? from + 16 : (from + to) / 2, y - 8, color, 'middle', 12) : ''}`; });
-  dividers.forEach((d, i) => { const y = top + 65 + i * row; bodySvg += `<path d="M20 ${y}H${width - 20}" stroke="${hi}"/><text x="${width / 2}" y="${y - 5}" text-anchor="middle" fill="${hi}" font-family="Arial" font-size="12">${escape(d)}</text>`; });
-  notes.forEach((n, i) => { const px = x.get(n.at) ?? width / 2, y = top + 62 + i * 28; bodySvg += `<rect x="${px - 52}" y="${y}" width="104" height="28" fill="${dark ? '#4c4930' : '#fff5bd'}" stroke="${line}"/><text x="${px}" y="${y + 18}" text-anchor="middle" fill="${color}" font-family="Arial" font-size="11">${escape(n.label)}</text>`; });
-  return sanitize(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${bottom}" viewBox="0 0 ${width} ${bottom}">${marker}${bodySvg}</svg>`, true);
+  let bodySvg = title ? textLines(title, mid, 24, color, 'middle', 16) : '';
+  for (const p of people) {
+    const px = x.get(p.id)!;
+    bodySvg += `<line x1="${px}" y1="${top + header}" x2="${px}" y2="${y}" stroke="${colors.get('sequencelifelinebordercolor') ?? line}" stroke-dasharray="4 4"/>`;
+    bodySvg += p.actor ? `<circle cx="${px}" cy="${top + 7}" r="7" fill="${body}" stroke="${line}"/><path d="M${px} ${top + 14}v15m-12-8h24m-16 15 4-7 4 7" fill="none" stroke="${line}"/>`
+      : `<rect x="${px - p.width / 2}" y="${top}" width="${p.width}" height="${header}" rx="4" fill="${body}" stroke="${colors.get('participantbordercolor') ?? line}"/>`;
+    const baseline = p.actor ? 50 : (header - split(p.label).length * 15) / 2 + 12;
+    bodySvg += textLines(p.label, px, top + baseline, colors.get('participantfontcolor') ?? color, 'middle', 12);
+  }
+  for (const d of dividers) {
+    bodySvg += textLines(d.label, mid, d.y + 12, color, 'middle', 12);
+    bodySvg += `<path d="M${left + 12} ${d.y + 20}H${right - 12}" stroke="${line}"/>`;
+  }
+  return sanitize(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${y + 12}" viewBox="${left} 0 ${width} ${y + 12}">${marker}${bodySvg}${content.join('')}</svg>`, true);
 }
 
 export function render(source: string, dark: boolean): string {
   const prepared = prepare(source);
   if (prepared.mindmap) return renderMindmap(prepared.lines, dark, prepared.title);
   const joined = prepared.lines.join('\n');
+  if (/^note\s+(?:left|right|over)\b/im.test(joined) && /(?:->|<-)/.test(joined) &&
+      !/^(?:class|interface|state|usecase|component|object)\s/im.test(joined))
+    return renderSequence(prepared.lines, dark, prepared.title, source);
   if (/^(?:class|interface|abstract\s+class|enum|object|package|namespace)\b/im.test(joined) || /<\|--|--\|>|\*--|--\*|o--|--o|\.\.\|>|<\|\.\./.test(joined)) return parseGraph(prepared.lines, 'class', dark, prepared.title);
   if (/\[\*\]|^state\s+/im.test(joined)) return parseGraph(prepared.lines, 'state', dark, prepared.title);
   if (/^(?:usecase|node|cloud|folder|component|rectangle)\b/im.test(joined) || /\([^)]*\).*--/.test(joined)) return parseGraph(prepared.lines, 'usecase', dark, prepared.title);
-  if (/^(?:participant|actor|boundary|control|entity|database|collections|queue)\b/im.test(joined) && /(?:->|<-)/.test(joined)) return renderSequence(prepared.lines, dark, prepared.title);
+  if (/^(?:participant|actor|boundary|control|entity|database|collections|queue)\b/im.test(joined) && /(?:->|<-)/.test(joined)) return renderSequence(prepared.lines, dark, prepared.title, source);
   if (/^(?:start|stop|end|\*\)|:\s*|if\s*\(|while\s*\(|repeat|fork)\b/im.test(joined) || /\(\*\)\s*-->/.test(joined)) return renderActivity(prepared.lines, dark, prepared.title);
   if (/^(?:usecase|actor|node|cloud|database|folder|component|rectangle|package)\b/im.test(joined) || /\([^)]*\).*--/.test(joined)) return parseGraph(prepared.lines, 'usecase', dark, prepared.title);
   return parseGraph(prepared.lines, 'generic', dark, prepared.title);

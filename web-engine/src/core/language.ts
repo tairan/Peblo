@@ -19,7 +19,7 @@ export function localizeControls(root: HTMLElement, language = 'en') {
   if (dialog) dialog.ariaLabel = translated('Image viewer', language);
   const field = document.querySelector<HTMLTextAreaElement>('.comment-popover textarea');
   if (field) field.ariaLabel = field.placeholder = translated('Comment', language);
-  for (const el of document.querySelectorAll<HTMLElement>('.slide-controls button,.lightbox button,.comment-popover button,main .copy-code,main .empty')) {
+  for (const el of document.querySelectorAll<HTMLElement>('.slide-controls button,.lightbox button,.comment-popover button,main .copy-code,main [data-iviewer-empty]')) {
     const key = el.dataset.uiLabel ?? el.textContent ?? '';
     el.dataset.uiLabel = key;
     el.textContent = translated(key, language);

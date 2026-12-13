@@ -9,7 +9,7 @@
   --iv-font-sans: system-ui;
   --iv-font-cjk: 'PingFang SC';
   --iv-font-mono: ui-monospace;
-  --iv-content-max-width: 820px;
+  --iv-content-max-width: 100%;
   --iv-zoom: 1;
   --iv-paragraph-gap: 1;
   --iv-line-height: 1.65;
@@ -33,6 +33,16 @@ main {
   margin: auto;
   padding: 2.5em clamp(16px, 4vw, 50px) 4em;
   overflow-wrap: anywhere;
+}
+@media screen {
+  html.adaptive-width > body > main {
+    max-width: none;
+    width: max(680px, 80%);
+  }
+}
+main > div:has(> style) {
+  margin-inline: auto;
+  overflow-x: auto;
 }
 h1,
 h2,

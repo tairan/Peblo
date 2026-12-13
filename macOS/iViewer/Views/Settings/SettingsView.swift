@@ -67,6 +67,7 @@ struct SettingsView: View {
                 choices("Light theme", $preferences.values.lightTheme, SettingsValues.lightThemes)
                 choices("Dark theme", $preferences.values.darkTheme, SettingsValues.darkThemes)
                 Picker("Content width", selection: $preferences.values.render.contentWidth) {
+                    Text("Adaptive").tag(Optional(0))
                     Text("Compact · 680 px").tag(Optional(680))
                     Text("Medium · 820 px").tag(Optional(820))
                     Text("Wide · 1080 px").tag(Optional(1080))

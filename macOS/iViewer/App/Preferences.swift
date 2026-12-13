@@ -14,6 +14,8 @@ struct SettingsValues: Codable, Equatable {
     var export = ExportOptions()
     var revealExport = false
     var printMargin: Double?
+    // Missing only in settings saved when 820 px was the default.
+    fileprivate var migratedAdaptiveWidth: Bool? = true
 
     static let lightThemes = [
         "github-light", "classic-serif", "academic-paper", "tech-spec", "apple-hig-light", "editorial-magazine",
@@ -54,12 +56,20 @@ final class Preferences: ObservableObject {
     let defaults: UserDefaults
     private let key = "iViewer.preferences"
     @Published var values: SettingsValues {
-        didSet { if let data = try? JSONEncoder().encode(values) { defaults.set(data, forKey: key) } }
+        didSet { save() }
+    }
+    private func save() {
+        if let data = try? JSONEncoder().encode(values) { defaults.set(data, forKey: key) }
     }
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         values =
             defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(SettingsValues.self, from: $0) }
             ?? SettingsValues()
+        if values.migratedAdaptiveWidth != true {
+            if values.render.contentWidth == 820 { values.render.contentWidth = 0 }
+            values.migratedAdaptiveWidth = true
+            save()
+        }
     }
 }

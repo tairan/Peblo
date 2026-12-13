@@ -4,7 +4,7 @@ import footnote from 'markdown-it-footnote';
 import tasks from 'markdown-it-task-lists';
 import { frontmatter, metadataCard, diagramType, applyAlerts } from './markdown';
 export { frontmatter } from './markdown';
-import { escape, localImages, rawHTML, sanitizedFragment } from './sanitizer';
+import { escape, localImages, sanitizedFragment } from './sanitizer';
 import { splitSlides } from '../features/slidev';
 import { mathHTML } from '../renderers/math-katex';
 import { mathSyntax } from './math-syntax';
@@ -14,15 +14,6 @@ const md = new MarkdownIt({ html: true, linkify: true })
   .use(footnote)
   .use(tasks)
   .use(mathSyntax, mathHTML);
-md.renderer.rules.html_block = (tokens, i) => {
-  const html = tokens[i].content;
-  // Markdown inside a details block is often separated from its summary by a blank line.
-  if (/^\s*<\/details>\s*$/i.test(html)) return '</details>';
-  const cleaned = rawHTML(html);
-  if (/^\s*<details\b/i.test(html) && !/<\/details>/i.test(html))
-    return cleaned.replace(/<\/details>\s*$/i, '');
-  return cleaned;
-};
 md.block.ruler.before('paragraph', 'definition_list', (state, start, end, silent) => {
   const line = (i: number) => state.src.slice(state.bMarks[i] + state.tShift[i], state.eMarks[i]);
   if (start + 1 >= end || !/^:\s+/.test(line(start + 1))) return false;
@@ -48,13 +39,6 @@ md.block.ruler.before('paragraph', 'definition_list', (state, start, end, silent
   state.line = next;
   return true;
 });
-md.renderer.rules.html_inline = (tokens, i) => {
-  const html = tokens[i].content;
-  if (/^<input class="task-list-item-checkbox"(?: checked="")? disabled="" type="checkbox">$/.test(html))
-    return html;
-  if (/^<\/?(?:details|summary|strong|em|b|i|s|kbd|sup|sub|span)>$/i.test(html)) return html;
-  return rawHTML(html);
-};
 md.renderer.rules.fence = md.renderer.rules.code_block = (tokens, i, _options, env) => {
   const token = tokens[i];
   const lang = token.info.trim().split(/\s+/)[0].toLowerCase() || 'text';
@@ -62,7 +46,7 @@ md.renderer.rules.fence = md.renderer.rules.code_block = (tokens, i, _options, e
   const line = (token.map?.[0] ?? 0) + env.offset + 1;
   const source = escape(token.content.replace(/\n$/, ''));
   if (type && !env.disabled.includes(type) && !(type === 'vega-lite' && env.disabled.includes('vega')))
-    return `<figure class="diagram-block" data-source-line="${line}" data-type="${type}"><pre>${source}</pre></figure>`;
+    return `<figure class="diagram-block" data-iviewer-diagram data-source-line="${line}" data-type="${type}"><pre>${source}</pre></figure>`;
   return `<section class="code-block" data-language="${escape(lang)}"><header><span>${escape(lang)}</span><button type="button" class="copy-code">Copy</button></header><pre data-source-line="${line}"><code>${source}</code></pre></section>`;
 };
 export function parseDocument(
@@ -92,9 +76,10 @@ export function parseDocument(
   }
   applyAlerts(tokens);
   const card = options.showFrontmatter === false ? '' : metadataCard(meta, options.language);
+  // Opening and closing tags can span Markdown tokens. Sanitize the assembled HTML once.
   const fragment = sanitizedFragment(
     card +
-      (md.renderer.render(tokens, md.options, env) || '<p class="empty">This document is empty.</p>'),
+      (md.renderer.render(tokens, md.options, env) || '<p class="empty" data-iviewer-empty>This document is empty.</p>'),
   );
   localImages(fragment, options.baseDir ?? '');
   for (const table of fragment.querySelectorAll('table')) {

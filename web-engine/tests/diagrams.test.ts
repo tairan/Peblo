@@ -67,6 +67,16 @@ it.each([
 });
 
 describe('PlantUML renderer', () => {
+  it('places multiline notes between the request and reply', () => {
+    const source = 'participant SB\nRT -> SB : request\nnote right of SB\n沙箱\nA & B\nend note\nSB --> RT : reply';
+    const output = plantuml(source, false);
+    const doc = new DOMParser().parseFromString(output, 'image/svg+xml');
+    const labels = [...doc.querySelectorAll('text')].slice(-4);
+    expect(labels.map(el => el.textContent)).toEqual(['request', '沙箱', 'A & B', 'reply']);
+    const ys = labels.map(el => Number(el.getAttribute('y')));
+    expect(ys.every((y, i) => !i || y > ys[i - 1])).toBe(true);
+    expect(() => plantuml(source.split('end note')[0], false)).toThrow(/end note/i);
+  });
   it('renders sequence, class, activity, state, use-case and mindmap diagrams', () => {
     const cases = [
       ['@startuml\nparticipant A\nparticipant B\nA -> B : hello\n@enduml', ['A', 'B', 'hello']],

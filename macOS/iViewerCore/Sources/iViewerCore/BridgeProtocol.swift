@@ -126,7 +126,7 @@ public struct RenderPreferences: Codable, Equatable {
     public init(
         theme: String = "system",
         zoom: Double = 1,
-        contentWidth: Int? = 820,
+        contentWidth: Int? = 0, // Adaptive. nil selects full width.
         bodyFont: String = "system-ui",
         chineseFont: String = "PingFang SC",
         codeFont: String = "monospace",

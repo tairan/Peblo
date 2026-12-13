@@ -85,6 +85,55 @@ describe('Markdown pipeline', () => {
     expect(splitSlides('# page\n```md\n---\n```\n---\nnext')).toHaveLength(2);
     expect(parseDocument('# A\n\n---\n\n---').hasSlidev).toBe(false);
   });
+  it('preserves safe native HTML layout, CSS and metadata', () => {
+    const r = parsed(`<style>
+.grid { display: grid; }
+</style>
+<section id="architecture" class="grid" data-layout="cards" style="gap: 1rem">
+
+  <aside class="card" data-kind="context">Context</aside>
+
+  <div class="card" data-kind="main">Main</div>
+
+</section>`);
+    expect(r.querySelector('style')?.textContent).toContain('.grid { display: grid; }');
+    const section = r.querySelector('section');
+    expect(section?.id).toBe('architecture');
+    expect(section?.className).toBe('grid');
+    expect(section?.dataset.layout).toBe('cards');
+    expect(section?.getAttribute('style')).toBe('gap: 1rem');
+    expect(section?.querySelector(':scope > aside.card')?.getAttribute('data-kind')).toBe('context');
+    expect(section?.querySelector(':scope > div.card')?.getAttribute('data-kind')).toBe('main');
+  });
+  it('keeps native layout classes separate from generated diagram and empty-document controls', () => {
+    const r = parsed('<section class="empty"><aside>Context</aside><div class="diagram-block" data-type="mermaid">Main</div></section>', { disabled: ['mermaid'] });
+    expect(r.querySelector('.empty aside')?.textContent).toBe('Context');
+    expect(r.querySelector('.diagram-block')?.textContent).toBe('Main');
+    expect(r.querySelector('[data-iviewer-diagram],[data-iviewer-empty]')).toBeNull();
+    expect(parsed('```mermaid\ngraph TD\n```').querySelector('[data-iviewer-diagram]')).not.toBeNull();
+    expect(parsed('').querySelector('[data-iviewer-empty]')).not.toBeNull();
+  });
+  it('keeps inline HTML around Markdown content', () => {
+    const r = parsed('See <span class="label" style="color: red">**Context**</span> here.');
+    expect(r.querySelector('p > span.label > strong')?.textContent).toBe('Context');
+  });
+  it('allows local SVG references and blocks resource loads outside the image pipeline', () => {
+    const r = parsed(`<style>.card { filter: url(#shadow); }</style>
+<style>@import "https://example.org/style.css";</style>
+<style>.card { background: image-set("file:///private/image" 1x); }</style>
+<div class="card" onclick="bad()" style="background: url(javascript:bad)">
+  <span style="background: u\\72l(iviewer-local://asset)">Context</span>
+  <a href="javascript:bad">bad</a><a href="#architecture">local</a>
+  <input type="image" src="https://example.org/x">
+  <img src="file:///private/image"><img src="data:text/html,bad">
+  <svg><rect fill="url(blob:bad)"/><foreignObject>bad</foreignObject></svg>
+  <script>bad()</script><iframe></iframe><object></object><embed>
+</div>`);
+    expect(r.querySelectorAll('style')).toHaveLength(1);
+    expect(r.querySelector('style')?.textContent).toContain('url(#shadow)');
+    expect(r.querySelector('a[href]')?.getAttribute('href')).toBe('#architecture');
+    expect(r.querySelector('[style],[onclick],[src],[fill],script,iframe,object,embed,foreignObject')).toBeNull();
+  });
   it('blocks dangerous raw HTML, SVG, URL and event attributes', () => {
     const r = parsed(fixture('06-xss-security.md'));
     expect(

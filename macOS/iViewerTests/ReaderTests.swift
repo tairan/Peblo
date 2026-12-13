@@ -497,6 +497,34 @@ final class ReaderTests: XCTestCase {
             XCTAssertTrue(try String(contentsOf: url, encoding: .utf8).contains("Shared clipboard document"))
         }
     }
+    func testPreferencesMigrateLegacyContentWidthOnce() throws {
+        let suite = UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let key = "iViewer.preferences"
+        let fresh = Preferences(defaults: defaults)
+        XCTAssertEqual(fresh.values.render.contentWidth, 0)
+        fresh.values.render.contentWidth = 820
+        XCTAssertEqual(Preferences(defaults: defaults).values.render.contentWidth, 820)
+
+        for width: Int? in [820, 680, 1080, 0, nil] {
+            var original = SettingsValues()
+            original.render.contentWidth = width
+            original.darkTheme = "dracula"
+            let data = try JSONEncoder().encode(original)
+            var legacy = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            legacy.removeValue(forKey: "migratedAdaptiveWidth")
+            defaults.set(try JSONSerialization.data(withJSONObject: legacy), forKey: key)
+
+            let restored = Preferences(defaults: defaults)
+            if width == 820 { original.render.contentWidth = 0 }
+            XCTAssertEqual(restored.values, original)
+            let saved = try XCTUnwrap(defaults.data(forKey: key))
+            XCTAssertEqual(try JSONDecoder().decode(SettingsValues.self, from: saved), original)
+            restored.values.render.contentWidth = 820
+            XCTAssertEqual(Preferences(defaults: defaults).values.render.contentWidth, 820)
+        }
+    }
     func testPreferencesRoundTripAndSystemThemeResolution() {
         let suite = UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!

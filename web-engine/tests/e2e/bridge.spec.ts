@@ -309,6 +309,49 @@ test('L2-07 live reload preserves the viewport and SVG node identity', async ({ 
   expect(Math.abs((await anchor.boundingBox())!.y - before)).toBeLessThan(24);
   expect(await anchor.evaluate((el) => el.querySelector('svg') === window.previousDiagram)).toBe(true);
 });
+test('adaptive width follows the WebView viewport with a 680px floor and no cap', async ({ page }) => {
+  await render(page, gfm);
+  const main = page.locator('body > main');
+  for (const width of [1100, 2560, 800, 2560, 3440, 2344, 2104, 2000, 1720, 850, 640, 480]) {
+    await page.setViewportSize({ width, height: 800 });
+    const viewport = await page.evaluate(() => document.documentElement.clientWidth);
+    expect(viewport).toBe(width);
+    const expected = Math.max(680, viewport * 0.8);
+    const box = (await main.boundingBox())!;
+    expect(box.width).toBeCloseTo(expected, 0);
+    expect(box.x).toBeCloseTo(Math.max(0, (viewport - expected) / 2), 0);
+  }
+  await page.evaluate(() => window.scrollTo(200, 0));
+  expect(await page.evaluate(() => window.scrollX)).toBe(200);
+  await page.emulateMedia({ media: 'print' });
+  await expect(main).toHaveCSS('width', '480px');
+  await page.setViewportSize({ width: 2560, height: 800 });
+  await expect(main).toHaveCSS('width', '2560px');
+  await page.emulateMedia({ media: 'screen' });
+  await expect(main).toHaveCSS('width', '2048px');
+});
+
+test('fixed widths shrink to fit and an omitted width stays full even below 680px', async ({ page }) => {
+  await render(page, gfm);
+  const main = page.locator('body > main');
+  const { contentWidth: adaptive, ...full } = defaults;
+  expect(adaptive).toBe(0);
+  for (const contentWidth of [680, 820, 1080, undefined]) {
+    const payload = contentWidth === undefined ? full : { ...full, contentWidth };
+    await dispatch(page, { type: 'setPreferences', payload });
+    for (const width of [2560, 800, 480]) {
+      await page.setViewportSize({ width, height: 800 });
+      const expected = Math.min(width, contentWidth ?? width);
+      const box = (await main.boundingBox())!;
+      expect(box.width).toBe(expected);
+      expect(box.x).toBe((width - expected) / 2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  }
+  await dispatch(page, { type: 'setPreferences', payload: defaults });
+  await expect(main).toHaveCSS('width', '680px');
+});
+
 test('L2-08 theme palettes, contrast, widths and zoom', async ({ page }) => {
   await render(page, '08-edge-cases/wide-table.md');
   const widths = [680, 820, 1080, undefined],
@@ -381,10 +424,46 @@ test('L2-09 DOCX native tables, math, headings and each embedded PNG', async ({ 
   }));
   expect(dimensions).toContainEqual([576, 192]);
 });
+for (const contentWidth of [0, 820, undefined]) {
+  test(`HTML export from raw view follows width ${contentWidth ?? 'full'}`, async ({ page, context }) => {
+    await page.setViewportSize({ width: 2560, height: 1320 });
+    await dispatch(page, { type: 'setPreferences', payload: { ...defaults, contentWidth } });
+    await render(page, gfm);
+    await dispatch(page, { type: 'setViewMode', payload: { mode: 'raw' } });
+    await page.evaluate(() => {
+      new MutationObserver(() => {
+        const host = document.querySelector('body > main ~ main');
+        if (host) document.body.dataset.exportWidth = getComputedStyle(host).width;
+      }).observe(document.body, { childList: true });
+    });
+    const html = (await exported(page, 'html')).toString();
+    await expect(page.locator('body')).toHaveAttribute('data-export-width', `${contentWidth === 0 ? 2048 : contentWidth ?? 2560}px`);
+    await expect(page.locator('body > main')).toHaveCount(1);
+    const offline = await context.newPage();
+    await offline.setContent(html);
+    for (const width of [2560, 1200]) {
+      await offline.setViewportSize({ width, height: 800 });
+      await expect(offline.locator('main')).toHaveCSS('width', `${contentWidth === 0 ? width * 0.8 : contentWidth ?? width}px`);
+    }
+    await offline.close();
+  });
+}
+
 test('Export from source view hydrates every offscreen diagram', async ({ page }) => {
   await render(page, diagrams);
   await dispatch(page, { type: 'setViewMode', payload: { mode: 'raw' } });
+  await page.setViewportSize({ width: 2560, height: 800 });
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const host = document.querySelector<HTMLElement>('body > main ~ main');
+      if (!host) return;
+      document.body.dataset.exportWidth = getComputedStyle(host).width;
+      observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true });
+  });
   const zip = await JSZip.loadAsync(await exported(page, 'docx'));
+  await expect(page.locator('body')).toHaveAttribute('data-export-width', '2048px');
   const media = zip.file(/^word\/media\/.*\.png$/);
   expect(media).toHaveLength(18);
   for (const f of media) {

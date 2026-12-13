@@ -51,7 +51,7 @@ export interface RenderPreferences {
 export const defaults: RenderPreferences = {
   theme: 'system',
   zoom: 1,
-  contentWidth: 820,
+  contentWidth: 0, // Adaptive. Omit for full width, or set a positive pixel limit.
   bodyFont: 'system-ui',
   chineseFont: 'PingFang SC',
   codeFont: 'monospace',

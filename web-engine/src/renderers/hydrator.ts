@@ -43,7 +43,7 @@ export class Hydrator {
   replace(fragment: DocumentFragment, dark: boolean, language = 'en') {
     this.observer.disconnect();
     const old = new Map<string, HTMLElement[]>();
-    for (const node of this.root.querySelectorAll<HTMLElement>('.diagram-block')) {
+    for (const node of this.root.querySelectorAll<HTMLElement>('.diagram-block[data-iviewer-diagram]')) {
       const d = this.descriptions.get(node);
       if (!d) continue;
       const group = old.get(d.key) ?? [];
@@ -51,7 +51,7 @@ export class Hydrator {
       old.set(d.key, group);
     }
     const blocks: HTMLElement[] = [];
-    for (let node of fragment.querySelectorAll<HTMLElement>('.diagram-block')) {
+    for (let node of fragment.querySelectorAll<HTMLElement>('.diagram-block[data-iviewer-diagram]')) {
       const d = describe(node, dark, language),
         group = old.get(d.key);
       const i = group?.findIndex((el) => this.descriptions.get(el)?.source === d.source) ?? -1;
@@ -129,7 +129,7 @@ export class Hydrator {
   }
   async hydrateAllForExport() {
     await Promise.all(
-      [...this.root.querySelectorAll<HTMLElement>('.diagram-block')].map((el) => this.hydrateBlock(el)),
+      [...this.root.querySelectorAll<HTMLElement>('.diagram-block[data-iviewer-diagram]')].map((el) => this.hydrateBlock(el)),
     );
   }
 }
