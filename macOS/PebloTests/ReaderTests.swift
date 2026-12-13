@@ -626,6 +626,7 @@ final class ReaderTests: XCTestCase {
         XCTAssertEqual(SettingsValues.darkThemes, SettingsValues.themes(in: .dark).map(\.id))
 
         var values = SettingsValues()
+        values.language = "en"
         XCTAssertEqual(values.themeDisplayName(for: "tech-spec"), "Technical Spec")
         XCTAssertEqual(values.themeDisplayName(for: "rose-pine"), "Rosé Pine")
         XCTAssertEqual(values.themeDisplayName(for: "unknown-theme"), "Unknown Theme")
