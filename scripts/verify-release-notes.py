@@ -3,8 +3,10 @@
 
 from pathlib import Path
 import re
+import shlex
 import sys
 import textwrap
+from typing import List, Optional, Tuple
 
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/release.yml"
@@ -25,7 +27,7 @@ def extract_step(workflow: str, name: str, next_name: str) -> str:
     return match.group("step")
 
 
-def extract_heredoc(step: str, label: str) -> tuple[str, str]:
+def extract_heredoc(step: str, label: str) -> Tuple[str, str]:
     start_pattern = re.compile(
         r"^[ \t]*cat[ \t]+>[ \t]+(?P<path>['\"][^'\"]+['\"]|[^ \t]+)"
         r"[ \t]+<<['\"](?P<delimiter>[A-Za-z_][A-Za-z0-9_]*)['\"][ \t]*$",
@@ -52,7 +54,9 @@ def extract_heredoc(step: str, label: str) -> tuple[str, str]:
     return path, body
 
 
-def check_template(label: str, step: str, signing_status: str) -> tuple[list[str], str | None]:
+def check_template(
+    label: str, step: str, signing_status: str
+) -> Tuple[List[str], Optional[str]]:
     errors = []
     try:
         path, notes = extract_heredoc(step, label)
@@ -71,22 +75,56 @@ def check_template(label: str, step: str, signing_status: str) -> tuple[list[str
     return errors, path
 
 
-def check_publish_notes_file(step: str, expected_path: str) -> list[str]:
-    matches = re.findall(
-        r"--notes-file[ \t]+(?P<path>['\"]?[^ \t'\"]+['\"]?)",
-        step,
+def extract_release_command(step: str, action: str) -> Optional[str]:
+    pattern = re.compile(
+        rf"^[ \t]*gh[ \t]+release[ \t]+{re.escape(action)}(?=[ \t]|$)(?P<arguments>[^\n]*)$",
+        re.MULTILINE,
     )
-    if not matches:
-        return ["Publish GitHub Release step does not use --notes-file"]
+    matches = pattern.findall(step)
+    if len(matches) != 1:
+        return None
+    return matches[0]
 
-    paths = [path.strip("'\"") for path in matches]
+
+def check_release_command_notes_file(
+    step: str, action: str, expected_path: str
+) -> List[str]:
+    arguments = extract_release_command(step, action)
+    command_name = f"gh release {action}"
+    if arguments is None:
+        return [f"Publish GitHub Release step must contain exactly one {command_name} command"]
+
+    try:
+        tokens = shlex.split(arguments)
+    except ValueError as error:
+        return [f"{command_name} command has invalid shell quoting: {error}"]
+
+    paths = []
+    for index, token in enumerate(tokens):
+        if token == "--notes-file":
+            if index + 1 >= len(tokens):
+                return [f"{command_name} command has --notes-file without a value"]
+            paths.append(tokens[index + 1])
+        elif token.startswith("--notes-file="):
+            paths.append(token[len("--notes-file=") :])
+
+    if not paths:
+        return [f"{command_name} command does not use --notes-file"]
+
     invalid_paths = [path for path in paths if path != expected_path]
     if invalid_paths:
         return [
-            "Publish GitHub Release step uses "
+            f"{command_name} command uses "
             f"{invalid_paths!r} for --notes-file, expected {expected_path!r}"
         ]
     return []
+
+
+def check_publish_notes_file(step: str, expected_path: str) -> List[str]:
+    errors = []
+    for action in ("create", "edit"):
+        errors.extend(check_release_command_notes_file(step, action, expected_path))
+    return errors
 
 
 def main() -> int:
