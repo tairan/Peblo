@@ -17,6 +17,7 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - run: make verify-release-notes
       - run: make verify-app-icon
       - uses: ./.github/actions/setup-build
       - uses: ./.github/actions/setup-webkit

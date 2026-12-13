@@ -30,6 +30,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Verify release notes
+        run: make verify-release-notes
       - name: Resolve tag, version and signing modes
         id: release
         env:
@@ -83,12 +85,20 @@ jobs:
             printf %s "$NOTARY_KEY" | /usr/bin/base64 -D > "$APPLE_NOTARY_KEY_PATH"
           fi
           scripts/package-dmg.sh --sign-mode developer-id --notarize --skip-web-build --version "$RELEASE_VERSION" --build-number "$GITHUB_RUN_NUMBER"
-          echo 'The Universal app and disk image are Developer ID signed and notarized.' > "$RUNNER_TEMP/notes.md"
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          macOS 13 or later is required.
+          Universal binary: arm64 + x86_64.
+          Intel Mac hardware validation is not performed by this automated release gate.
+          The Universal app and disk image are Developer ID signed and notarized.
+          NOTES
       - name: Package with ad-hoc signing
         if: steps.release.outputs.developer_id != 'true'
         run: |
           scripts/package-dmg.sh --sign-mode adhoc --skip-web-build --version "$RELEASE_VERSION" --build-number "$GITHUB_RUN_NUMBER"
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          macOS 13 or later is required.
+          Universal binary: arm64 + x86_64.
+          Intel Mac hardware validation is not performed by this automated release gate.
           This build is ad-hoc signed. Verify the download against SHA256SUMS.txt. After copying Peblo to Applications, if Gatekeeper blocks launch, run `xattr -dr com.apple.quarantine /Applications/Peblo.app`.
           NOTES
       - run: shasum -a 256 -c SHA256SUMS.txt

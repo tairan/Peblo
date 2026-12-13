@@ -1,12 +1,12 @@
 .DEFAULT_GOAL := help
-.PHONY: help bootstrap verify-app-icon web build build-dev test test-web test-native test-ui audit package-dmg package-dmg-dev package-mas-dry-run package-mas clean
+.PHONY: help bootstrap verify-app-icon verify-release-notes web build build-dev test test-web test-native test-ui audit package-dmg package-dmg-dev package-mas-dry-run package-mas clean
 
 XCODE = xcodebuild -project macOS/Peblo.xcodeproj -scheme Peblo -configuration Debug -derivedDataPath build/dd -destination 'platform=macOS'
 ADHOC = CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=
 SIGN_MODE ?= adhoc
 
 help:
-	@printf '%s\n' 'bootstrap            Install web dependencies and Playwright WebKit' 'verify-app-icon      Verify the checked-in source and generated icon assets' 'build / build-dev    Build the Debug app with ad-hoc / Apple Development signing' 'test                 Run web, native and UI tests (unlocked desktop)' 'test-web             Type-check, run Vitest and Playwright WebKit' 'test-native          Run SwiftPM and hosted XCTest' 'test-ui              Run XCUITest on the current desktop' 'audit                Verify licenses and notices' 'package-dmg          Build and verify a Universal DMG and ZIP' 'package-dmg-dev      Package with Apple Development signing' 'package-mas-dry-run  Archive and verify with ad-hoc signing' 'package-mas          Archive and export a signed Mac App Store installer' 'clean                Remove generated build and packaging output'
+	@printf '%s\n' 'bootstrap            Install web dependencies and Playwright WebKit' 'verify-app-icon      Verify the checked-in source and generated icon assets' 'verify-release-notes Check required GitHub Release note details' 'build / build-dev    Build the Debug app with ad-hoc / Apple Development signing' 'test                 Run web, native and UI tests (unlocked desktop)' 'test-web             Type-check, run Vitest and Playwright WebKit' 'test-native          Run SwiftPM and hosted XCTest' 'test-ui              Run XCUITest on the current desktop' 'audit                Verify licenses and notices' 'package-dmg          Build and verify a Universal DMG and ZIP' 'package-dmg-dev      Package with Apple Development signing' 'package-mas-dry-run  Archive and verify with ad-hoc signing' 'package-mas          Archive and export a signed Mac App Store installer' 'clean                Remove generated build and packaging output'
 
 bootstrap:
 	pnpm --dir web-engine install --frozen-lockfile
@@ -15,6 +15,9 @@ bootstrap:
 
 verify-app-icon:
 	python3 -B scripts/generate-app-icon.py --check
+
+verify-release-notes:
+	python3 -B scripts/verify-release-notes.py
 
 web:
 	scripts/build-web.sh
