@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { expect, it } from 'vitest';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -23,14 +24,34 @@ it('accepts OFL for known font assets and rejects unrecognized output fonts', ()
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
-it('provides both pixel densities for every required macOS icon size', () => {
+it('provides the checked-in RGBA source and every required macOS icon asset', () => {
+  const source = '../scripts/app-icon-source.png';
   const catalog = '../macOS/Peblo/Resources/Assets.xcassets/AppIcon.appiconset';
+  const sourcePng = fs.readFileSync(source);
+  expect(crypto.createHash('sha256').update(sourcePng).digest('hex')).toBe(
+    '68f698e857dacbae259ea8daeb98f7657b28d615d53d3b5b610f0413eaf90cbe',
+  );
+  expect(sourcePng.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+  expect([sourcePng.readUInt32BE(16), sourcePng.readUInt32BE(20)]).toEqual([1254, 1254]);
+  expect([sourcePng[24], sourcePng[25]]).toEqual([8, 6]);
+
   const { images } = JSON.parse(fs.readFileSync(path.join(catalog, 'Contents.json'), 'utf8'));
-  expect(images).toHaveLength(10);
+  const expected = [];
   for (const size of [16, 32, 128, 256, 512]) for (const scale of [1, 2]) {
-    const entry = images.find(e => e.idiom === 'mac' && e.size === `${size}x${size}` && e.scale === `${scale}x`);
-    const png = fs.readFileSync(path.join(catalog, entry.filename));
+    expected.push({
+      filename: `icon_${size}x${size}${scale === 2 ? '@2x' : ''}.png`,
+      idiom: 'mac', size: `${size}x${size}`, scale: `${scale}x`,
+    });
+  }
+  expect(images).toEqual(expected);
+  expect(new Set(fs.readdirSync(catalog))).toEqual(
+    new Set(['Contents.json', ...expected.map(image => image.filename)]),
+  );
+  for (const image of expected) {
+    const png = fs.readFileSync(path.join(catalog, image.filename));
+    const pixels = Number(image.size.split('x')[0]) * (image.scale === '2x' ? 2 : 1);
     expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
-    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([size * scale, size * scale]);
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([pixels, pixels]);
+    expect([png[24], png[25]]).toEqual([8, 6]);
   }
 });
