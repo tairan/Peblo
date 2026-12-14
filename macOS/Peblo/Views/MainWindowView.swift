@@ -114,7 +114,6 @@ private struct OutlineRow: View {
             } label: {
                 label
             }
-            .accessibilityIdentifier("outline-disclosure-" + item.slug)
         }
     }
 

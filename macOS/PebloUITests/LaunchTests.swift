@@ -28,8 +28,10 @@ final class LaunchTests: XCTestCase {
     private func visible(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: 8), "Missing \(element)\n\(app.debugDescription)", file: file, line: line)
     }
-    private func containing(_ text: String, in root: XCUIElement, type: XCUIElement.ElementType = .staticText) -> XCUIElement {
-        root.descendants(matching: type).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    private func containing(_ text: String, in root: XCUIElement) -> XCUIElement {
+        // WebKit exposes text in the value, which can also be a numeric heading level.
+        let predicate = NSPredicate(format: "label CONTAINS %@ OR CAST(value, 'NSString') CONTAINS %@", text, text)
+        return root.staticTexts.matching(predicate).firstMatch
     }
     private func fixture(_ name: String) throws -> URL {
         let url = work.appendingPathComponent(name)
