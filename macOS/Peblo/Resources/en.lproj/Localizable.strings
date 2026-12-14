@@ -102,11 +102,9 @@
 "Reveal in Finder after export" = "Reveal in Finder after export";
 "Permissions & Privacy" = "Permissions & Privacy";
 "Authorized folders" = "Authorized folders";
-"Clear Render and Annotation Cache…" = "Clear Render and Annotation Cache…";
-"Copy Shell Alias" = "Copy Shell Alias";
+"Folder access lets Peblo load local images and open linked Markdown files." = "Folder access lets Peblo load local images and open linked Markdown files.";
+"No folders authorized" = "No folders authorized";
 "Documents are rendered locally. Peblo works offline and collects no reading data." = "Documents are rendered locally. Peblo works offline and collects no reading data.";
-"Clear saved annotations for all documents?" = "Clear saved annotations for all documents?";
-"Clear" = "Clear";
 "Share" = "Share";
 "Review" = "Review";
 "Delete" = "Delete";
@@ -129,6 +127,7 @@
 "Close search" = "Close search";
 "Add Folder" = "Add Folder";
 "Revoke Folder" = "Revoke Folder";
+"Revoke Access" = "Revoke Access";
 "Unable to save the PDF." = "Unable to save the PDF.";
 "Export failed" = "Export failed";
 "This document is missing or outside the authorized folders." = "This document is missing or outside the authorized folders.";

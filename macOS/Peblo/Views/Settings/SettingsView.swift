@@ -5,9 +5,6 @@ struct SettingsView: View {
     @ObservedObject private var preferences = Preferences.shared
     private enum Pane: String { case general, appearance, rendering, export, permissions }
     @State private var pane: Pane? = .general
-    @State private var folders = WindowManager.shared.vault.list()
-    @State private var selected: URL?
-    @State private var confirmClear = false
     private let fonts = NSFontManager.shared.availableFontFamilies.sorted()
     var body: some View {
         HStack(spacing: 0) {
@@ -26,17 +23,6 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 800, height: 510)
         .environment(\.locale, preferences.values.locale)
-        .onReceive(NotificationCenter.default.publisher(for: .init("Peblo.permissions"))) { _ in
-            folders = WindowManager.shared.vault.list()
-        }
-        .confirmationDialog("Clear saved annotations for all documents?", isPresented: $confirmClear) {
-            Button("Clear", role: .destructive) {
-                do {
-                    try AnnotationStore().removeAll()
-                    WindowManager.shared.windows.forEach { $0.readerTab.clearCache() }
-                } catch { NSApp.presentError(error) }
-            }
-        }
     }
     private func row(_ item: Pane, _ title: LocalizedStringKey, _ icon: String) -> some View {
         Label(title, systemImage: icon)
@@ -116,32 +102,7 @@ struct SettingsView: View {
                 Toggle("Reveal in Finder after export", isOn: $preferences.values.revealExport)
             }
         case .permissions:
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Authorized folders").font(.headline)
-                List(folders, id: \.self, selection: $selected) { url in Text(url.path).tag(url) }.frame(height: 132)
-                HStack {
-                    Button {
-                        WindowManager.shared.authorize(for: nil)
-                    } label: {
-                        Image(systemName: "plus")
-                    }.accessibilityLabel("Add Folder")
-                    Button {
-                        if let selected {
-                            WindowManager.shared.vault.remove(folder: selected)
-                            WindowManager.shared.permissionsChanged()
-                            self.selected = nil
-                        }
-                    } label: {
-                        Image(systemName: "minus")
-                    }.disabled(selected == nil).accessibilityLabel("Revoke Folder")
-                }
-                Divider()
-                Button("Clear Render and Annotation Cache…") { confirmClear = true }
-                Button("View Third-Party Licenses…") { AppDelegate.viewLicenses() }
-                Button("Copy Shell Alias") { ReaderTab.copy(.init(text: "alias peblo='open -a Peblo'")) }
-                Text("Documents are rendered locally. Peblo works offline and collects no reading data.")
-                    .foregroundStyle(.secondary)
-            }.padding()
+            PermissionsPane()
         }
     }
     private func choices(_ label: String, _ selection: Binding<String>, _ values: [String]) -> some View {
@@ -154,5 +115,94 @@ struct SettingsView: View {
                 Text(preferences.values.themeDisplayName(for: theme.id)).tag(theme.id)
             }
         }.accessibilityIdentifier(label)
+    }
+}
+
+private struct PermissionsPane: View {
+    @Environment(\.appearsActive) private var appearsActive
+    @State private var folders = WindowManager.shared.vault.list()
+    @State private var selected: URL?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Permissions & Privacy")
+                    .font(.title2.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Text("Folder access lets Peblo load local images and open linked Markdown files.")
+                    .foregroundStyle(.secondary)
+            }
+            GroupBox {
+                VStack(spacing: 0) {
+                    folderList
+                    Divider()
+                    HStack {
+                        Button("Authorize Folder…") { WindowManager.shared.authorize(for: nil) }
+                            .buttonStyle(.borderedProminent)
+                            .accessibilityLabel("Add Folder")
+                        Button("Revoke Access", action: revoke)
+                            .accessibilityLabel("Revoke Folder")
+                            .disabled(selected == nil)
+                        Spacer()
+                    }
+                    .padding(6)
+                }
+            }
+            Text("Documents are rendered locally. Peblo works offline and collects no reading data.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+        .padding(24)
+        .onReceive(NotificationCenter.default.publisher(for: .init("Peblo.permissions"))) { _ in
+            reloadFolders()
+        }
+        // Opening a folder in the reader also grants access, even while Settings is closed.
+        .onChange(of: appearsActive) { active in
+            if active { reloadFolders() }
+        }
+    }
+
+    @ViewBuilder private var folderList: some View {
+        if folders.isEmpty {
+            VStack(spacing: 8) {
+                Image(systemName: "folder")
+                    .font(.largeTitle)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Text("No folders authorized").font(.headline)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            List(folders, id: \.self, selection: $selected) { url in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(url.lastPathComponent)
+                        .font(.body.weight(.medium))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Text(url.path)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .accessibilityLabel(Text(url.path))
+                }
+                .padding(.vertical, 3)
+                .help(url.path)
+                .tag(url)
+            }
+            .scrollContentBackground(.hidden)
+            .accessibilityLabel("Authorized folders")
+        }
+    }
+
+    private func reloadFolders() {
+        folders = WindowManager.shared.vault.list()
+        if let selected, !folders.contains(selected) { self.selected = nil }
+    }
+
+    private func revoke() {
+        guard let selected else { return }
+        WindowManager.shared.vault.remove(folder: selected)
+        WindowManager.shared.permissionsChanged()
     }
 }

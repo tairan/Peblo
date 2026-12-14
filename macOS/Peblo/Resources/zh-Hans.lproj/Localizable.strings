@@ -102,11 +102,9 @@
 "Reveal in Finder after export" = "导出后在访达中显示";
 "Permissions & Privacy" = "权限与隐私";
 "Authorized folders" = "已授权文件夹";
-"Clear Render and Annotation Cache…" = "清理渲染与批注缓存…";
-"Copy Shell Alias" = "复制 Shell 别名";
+"Folder access lets Peblo load local images and open linked Markdown files." = "授权文件夹后，Peblo 可以加载本地图片并打开关联的 Markdown 文档。";
+"No folders authorized" = "尚未授权任何文件夹";
 "Documents are rendered locally. Peblo works offline and collects no reading data." = "文档在本机离线渲染。Peblo 不收集阅读数据。";
-"Clear saved annotations for all documents?" = "清除所有文档的已存批注？";
-"Clear" = "清除";
 "Share" = "分享";
 "Review" = "审阅";
 "Delete" = "删除";
@@ -129,6 +127,7 @@
 "Close search" = "关闭查找";
 "Add Folder" = "添加文件夹";
 "Revoke Folder" = "撤销文件夹授权";
+"Revoke Access" = "撤销授权";
 "Unable to save the PDF." = "无法存储 PDF。";
 "Export failed" = "导出失败";
 "This document is missing or outside the authorized folders." = "文档不存在或不在已授权的文件夹中。";

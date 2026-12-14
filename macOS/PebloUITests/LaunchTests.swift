@@ -68,7 +68,10 @@ final class LaunchTests: XCTestCase {
         app.menuItems[item].firstMatch.click()
     }
     private func preferences(_ tab: String) {
-        if !settings.exists { app.typeKey(",", modifierFlags: .command) }
+        if !settings.exists {
+            app.activate()
+            app.typeKey(",", modifierFlags: .command)
+        }
         let control = settings.descendants(matching: .any)["settings-tab-" + tab].firstMatch
         visible(control)
         XCTAssertTrue(control.isHittable)
@@ -89,13 +92,38 @@ final class LaunchTests: XCTestCase {
         approve.click()
         XCTAssertTrue(authorize.waitForNonExistence(timeout: 6))
     }
+    private func verifyEmptyPermissions() {
+        visible(settings.staticTexts["No folders authorized"])
+        let add = settings.buttons["Add Folder"]
+        visible(add)
+        XCTAssertTrue(add.isEnabled)
+        let revoke = settings.buttons["Revoke Folder"]
+        visible(revoke)
+        XCTAssertFalse(revoke.isEnabled)
+    }
+    private func authorizeFromSettings(_ folder: URL) {
+        settings.buttons["Add Folder"].click()
+        let panel = app.windows["open-panel"]
+        visible(panel)
+        goTo(folder)
+        panel.buttons["Authorize Folder"].click()
+        XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
+        visible(authorizedPath(folder))
+    }
+    private func authorizedPath(_ folder: URL) -> XCUIElement {
+        settings.staticTexts.matching(NSPredicate(format: "value == %@ OR label == %@", folder.path, folder.path)).firstMatch
+    }
     private func revoke(_ folder: URL) {
-        preferences("permissions")
-        let row = containing(folder.path, in: settings)
+        let row = authorizedPath(folder)
         visible(row)
+        XCTAssertFalse(settings.staticTexts["No folders authorized"].exists)
+        let revoke = settings.buttons["Revoke Folder"]
+        XCTAssertFalse(revoke.isEnabled)
         row.click()
-        settings.buttons["Revoke Folder"].click()
+        XCTAssertTrue(revoke.isEnabled)
+        revoke.click()
         XCTAssertTrue(row.waitForNonExistence(timeout: 4))
+        verifyEmptyPermissions()
         settings.buttons[XCUIIdentifierCloseWindow].click()
     }
     private func saveAs(_ name: String) throws -> URL {
@@ -126,6 +154,50 @@ final class LaunchTests: XCTestCase {
         app.typeKey("t", modifierFlags: .command)
         visible(app.links[file.lastPathComponent].firstMatch)
     }
+    func testAuthorizeAndRevokeFromSettings() throws {
+        let folder = work.appendingPathComponent("Project 文档", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+        preferences("permissions")
+        verifyEmptyPermissions()
+        visible(settings.staticTexts["Folder access lets Peblo load local images and open linked Markdown files."])
+        visible(settings.staticTexts["Documents are rendered locally. Peblo works offline and collects no reading data."])
+        for title in ["Clear Render and Annotation Cache…", "View Third-Party Licenses…", "Copy Shell Alias"] {
+            XCTAssertFalse(settings.buttons[title].exists)
+        }
+        settings.buttons["Add Folder"].click()
+        let panel = app.windows["open-panel"]
+        visible(panel)
+        app.typeKey(.escape, modifierFlags: [])
+        XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
+        verifyEmptyPermissions()
+        authorizeFromSettings(folder)
+        authorizeFromSettings(folder)
+        XCTAssertEqual(settings.staticTexts.matching(identifier: folder.lastPathComponent).count, 1)
+
+        let other = work.appendingPathComponent("Second/Project 文档", isDirectory: true)
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        authorizeFromSettings(other)
+        authorizedPath(folder).click()
+        app.typeKey(.downArrow, modifierFlags: [])
+        settings.buttons["Revoke Folder"].click()
+        XCTAssertTrue(authorizedPath(other).waitForNonExistence(timeout: 4))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: other.path))
+        revoke(folder)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.path))
+    }
+    func testSettingsReflectsFoldersOpenedInReader() throws {
+        let folder = try fixture("04-local-assets")
+        preferences("permissions")
+        verifyEmptyPermissions()
+        settings.buttons[XCUIIdentifierCloseWindow].click()
+        app.links["Open Folder…"].firstMatch.click()
+        visible(app.windows["open-panel"])
+        goTo(folder)
+        app.windows["open-panel"].buttons["Open"].click()
+        visible(app.buttons["index.md"].firstMatch)
+        preferences("permissions")
+        revoke(folder)
+    }
     func testL3_02AuthorizePersistAndRevoke() throws {
         let folder = try fixture("04-local-assets")
         open(folder.appendingPathComponent("index.md"))
@@ -134,14 +206,17 @@ final class LaunchTests: XCTestCase {
         visible(image)
         XCTAssertGreaterThan(image.frame.height, 35)
         preferences("permissions")
-        visible(containing(folder.path, in: settings))
+        visible(authorizedPath(folder))
         settings.buttons[XCUIIdentifierCloseWindow].click()
         relaunch()
         visible(image)
         XCTAssertGreaterThan(image.frame.height, 35)
         XCTAssertFalse(authorize.exists)
+        preferences("permissions")
         revoke(folder)
-        visible(authorize)
+        grant()
+        visible(image)
+        XCTAssertGreaterThan(image.frame.height, 35)
     }
     func testL3_03WorkspaceHistoryAndTabs() throws {
         let folder = try fixture("04-local-assets")
@@ -290,30 +365,27 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(containing("1 / 5", in: web).waitForNonExistence(timeout: 5))
         visible(present)
     }
-    func testLanguageWelcomeAndShellAlias() throws {
+    func testLanguageWelcomeAndHelpLicenses() throws {
         open(try fixture("01-gfm-basics.md"))
         let notices = "View Third-Party Licenses…"
         let viewerURL = try XCTUnwrap(NSWorkspace.shared.urlForApplication(toOpen: .plainText))
         let viewer = XCUIApplication(bundleIdentifier: try XCTUnwrap(Bundle(url: viewerURL)?.bundleIdentifier))
-        func verifyNoticesOpened() {
-            XCTAssertTrue(viewer.wait(for: .runningForeground, timeout: 5))
-            let noticeWindow = viewer.windows.matching(NSPredicate(format: "title CONTAINS %@", "THIRD_PARTY_NOTICES")).firstMatch
-            visible(noticeWindow)
-            app.activate()
-        }
         menu("Help", notices)
-        verifyNoticesOpened()
-        preferences("permissions")
-        settings.buttons[notices].click()
-        verifyNoticesOpened()
-        settings.buttons["Copy Shell Alias"].click()
-        XCTAssertEqual(NSPasteboard.general.string(forType: .string), "alias peblo='open -a Peblo'")
+        XCTAssertTrue(viewer.wait(for: .runningForeground, timeout: 5))
+        let noticeWindow = viewer.windows.matching(NSPredicate(format: "title CONTAINS %@", "THIRD_PARTY_NOTICES")).firstMatch
+        visible(noticeWindow)
+        app.activate()
         preferences("general")
         popup("Startup", choose: "Show Welcome")
         popup("Language", choose: "简体中文")
         let chinese = app.windows["设置"]
         visible(chinese)
         visible(app.menuBars.menuBarItems["文件"].firstMatch)
+        chinese.descendants(matching: .any)["settings-tab-permissions"].firstMatch.click()
+        visible(chinese.staticTexts["尚未授权任何文件夹"])
+        visible(chinese.staticTexts["授权文件夹后，Peblo 可以加载本地图片并打开关联的 Markdown 文档。"])
+        visible(chinese.buttons["添加文件夹"])
+        visible(chinese.buttons["撤销文件夹授权"])
         chinese.buttons[XCUIIdentifierCloseWindow].click()
         visible(containing("文档元数据", in: web))
         relaunch()
@@ -341,6 +413,7 @@ final class LaunchTests: XCTestCase {
         XCTAssertEqual(settings.switches["LineNumbers"].value as? Int, 1)
         preferences("export")
         XCTAssertEqual(settings.popUpButtons["Word diagram resolution"].value as? String, "High (3×)")
+        preferences("permissions")
         revoke(folder)
         visible(authorize)
     }
