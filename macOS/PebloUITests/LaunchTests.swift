@@ -56,7 +56,10 @@ final class LaunchTests: XCTestCase {
         app.typeKey("o", modifierFlags: .command)
         visible(app.windows["open-panel"])
         goTo(url)
-        app.typeKey(.return, modifierFlags: [])
+        // Go to Folder can submit the panel on some macOS runners. If it
+        // remains open, use the explicit action instead of sending Return again.
+        let panel = app.windows["open-panel"]
+        if panel.waitForExistence(timeout: 1) { panel.buttons["Open"].click() }
     }
     private func relaunch() {
         app.typeKey("q", modifierFlags: .command)
@@ -74,6 +77,11 @@ final class LaunchTests: XCTestCase {
         }
         let control = settings.descendants(matching: .any)["settings-tab-" + tab].firstMatch
         visible(control)
+        // A just-opened Settings window can report false until it is ordered front.
+        for _ in 0..<20 where !control.isHittable {
+            app.activate()
+            usleep(50_000)
+        }
         XCTAssertTrue(control.isHittable)
         control.click()
     }
