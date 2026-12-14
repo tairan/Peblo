@@ -127,7 +127,8 @@ final class LaunchTests: XCTestCase {
         settings.buttons[XCUIIdentifierCloseWindow].click()
     }
     private func saveAs(_ name: String) throws -> URL {
-        let save = app.buttons["Save"].firstMatch
+        // The Touch Bar can expose a second Save button that XCTest cannot click.
+        let save = app.windows.buttons["Save"].firstMatch
         visible(save)
         // The system save sheet initially focuses the proposed filename. Choose
         // the destination directory using the standard Go to Folder shortcut.
@@ -262,7 +263,9 @@ final class LaunchTests: XCTestCase {
         app.typeKey("f", modifierFlags: .command)
         let field = app.textFields["Find in document"].firstMatch
         visible(field)
-        field.typeText("edition")
+        field.click()
+        paste("edition")
+        XCTAssertEqual(field.value as? String, "edition")
         visible(containing("1 / 4", in: app))
         app.typeKey("g", modifierFlags: .command)
         visible(containing("2 / 4", in: app))
@@ -303,9 +306,9 @@ final class LaunchTests: XCTestCase {
         let pdf = try saveAs("01-gfm-basics.pdf")
         XCTAssertGreaterThan(try XCTUnwrap(CGPDFDocument(pdf as CFURL)).numberOfPages, 0)
         app.typeKey("p", modifierFlags: .command)
-        let cancel = app.buttons["Cancel"].firstMatch
+        let cancel = app.windows.buttons["Cancel"].firstMatch
         visible(cancel)
-        visible(app.buttons["Print"].firstMatch)
+        visible(app.windows.buttons["Print"].firstMatch)
         cancel.click()
         NSPasteboard.general.clearContents()
         menu("Edit", "Copy Rich Text")
