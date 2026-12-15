@@ -1,1048 +1,837 @@
 // !$*UTF8*$!
 {
-	"archiveVersion" = 1;
-	"classes" = {
+	archiveVersion = 1;
+	classes = {
 	};
-	"objectVersion" = 56;
-	"objects" = {
-		"698A8318FD4032C021BB46DD" = {
-			"isa" = "XCLocalSwiftPackageReference";
-			"relativePath" = "PebloCore";
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		001DD64204444D841A7DE573 /* ../fixtures/01-gfm-basics.md in Resources */ = {isa = PBXBuildFile; fileRef = 1514E07F298BB5BB2B3CA2CA /* ../fixtures/01-gfm-basics.md */; };
+		093F75C5F1A57CF65E79886D /* ../fixtures/03-math-latex.md in Resources */ = {isa = PBXBuildFile; fileRef = 0B12B194CE63CDACADE1ACC7 /* ../fixtures/03-math-latex.md */; };
+		161668573923050B8735D214 /* Peblo/Views/ReaderToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C689FE8DB88375E69B82F3E8 /* Peblo/Views/ReaderToolbar.swift */; };
+		16EB63F7A8480335A3F9B4CB /* Peblo/App/ReaderTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF8D937DC92DE166408ACD75 /* Peblo/App/ReaderTab.swift */; };
+		2B6BB3E6C19698BCAF5DF04F /* PebloCore in Frameworks */ = {isa = PBXBuildFile; productRef = D764E1AD1185D3236C6131A7 /* PebloCore */; };
+		2FADFE880E231B6F236523E8 /* PebloTests/QuickLookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F25CA4A260F5022702E57C5 /* PebloTests/QuickLookTests.swift */; };
+		31BB91F99F1034277EDB2E51 /* Peblo/Resources/THIRD_PARTY_NOTICES.txt in Resources */ = {isa = PBXBuildFile; fileRef = 0A1AA2188691F2E1EEF3EE36 /* Peblo/Resources/THIRD_PARTY_NOTICES.txt */; };
+		43CACC92C8A5987CB3B90CD1 /* PebloQuickLook.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A692A0A323283196D98ADE93 /* PebloQuickLook.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		4692CA99274BA63CC1AD2546 /* Peblo/Resources/LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 9367FCCBADA905F52330CC9C /* Peblo/Resources/LICENSE */; };
+		4A836430AA41803F55F7F281 /* Peblo/App/ExportCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9A8C03B4DA5341050971205 /* Peblo/App/ExportCoordinator.swift */; };
+		4C5D502C6E94B586D493923E /* Peblo/App/Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36A4433D7660E148E0E1F6B9 /* Peblo/App/Preferences.swift */; };
+		51A791271082477DB35100E6 /* PebloQuickLook/QuickLookRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F836F41B5AC06A1E681DA20 /* PebloQuickLook/QuickLookRenderer.swift */; };
+		6195AF416A301D621206CC38 /* PebloQuickLook/PreviewProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0AB29DC5240D71081820D21 /* PebloQuickLook/PreviewProvider.swift */; };
+		65EC6959B2A4AF358D137C0E /* ../fixtures/02-diagrams-all.md in Resources */ = {isa = PBXBuildFile; fileRef = 44EE6AB0F46E7884D02BD18A /* ../fixtures/02-diagrams-all.md */; };
+		67CB0D0134E68F8442E210F8 /* PebloCore in Frameworks */ = {isa = PBXBuildFile; productRef = 218C1E7BF1DA142E182B89E1 /* PebloCore */; };
+		68D7364F52D444B0DA11C89F /* PebloQuickLook/Resources/QuickLook in Resources */ = {isa = PBXBuildFile; fileRef = ADC815CFE21CBA4FD3735EB9 /* PebloQuickLook/Resources/QuickLook */; };
+		70A1B1FBF55264A9DA88720C /* Peblo/WebView/SchemeHandlers.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA21DFF3320ACE3A24C1CBB9 /* Peblo/WebView/SchemeHandlers.swift */; };
+		74EBAE8B53745DED4F378157 /* Peblo/Views/MainWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F795557862286CB4DE63F07A /* Peblo/Views/MainWindowView.swift */; };
+		782C34FF80F4D37939081B99 /* Peblo/App/AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03740433F4FECE820E348D18 /* Peblo/App/AppDelegate.swift */; };
+		8C259BE43A9B90ADCBB8882A /* PebloQuickLook/Resources/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F1B726421759C91F519AA6CD /* PebloQuickLook/Resources/PrivacyInfo.xcprivacy */; };
+		9317470C7532A22392AC2ACB /* ../fixtures/07-large-5mb.md in Resources */ = {isa = PBXBuildFile; fileRef = F26BD07D82C16AAE034F2E93 /* ../fixtures/07-large-5mb.md */; };
+		9B4761EE49F35E61425DD376 /* Peblo/Resources/WebApp in Resources */ = {isa = PBXBuildFile; fileRef = 2A3ABFA57BB5C23A6EE2BE95 /* Peblo/Resources/WebApp */; };
+		9D3ECFCA9EC24970697449A9 /* ../fixtures/06-xss-security.md in Resources */ = {isa = PBXBuildFile; fileRef = F25F0997F14F46DEA1FF02BE /* ../fixtures/06-xss-security.md */; };
+		A3539F93B114A209E8AD187A /* Peblo/Resources/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 656A52FF782035F1864EF65E /* Peblo/Resources/PrivacyInfo.xcprivacy */; };
+		A7F2B5FBEE3235B6E0C769CD /* PebloQuickLook/Resources/THIRD_PARTY_NOTICES.txt in Resources */ = {isa = PBXBuildFile; fileRef = 2621674D2D052B7E09BAC578 /* PebloQuickLook/Resources/THIRD_PARTY_NOTICES.txt */; };
+		A7F9815CA7A210F513060F22 /* Peblo/PebloApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32720D35AC4B0ACCBBE31B75 /* Peblo/PebloApp.swift */; };
+		A9D46FBBAB643C92A421A2FD /* Peblo/Resources/zh-Hans.lproj in Resources */ = {isa = PBXBuildFile; fileRef = 10CB16CA604E734A24BA6D31 /* Peblo/Resources/zh-Hans.lproj */; };
+		ABC93D0F9E63333E16CC56AB /* ../fixtures/05-slidev-deck.md in Resources */ = {isa = PBXBuildFile; fileRef = 29957B74BD6F3673C8893E63 /* ../fixtures/05-slidev-deck.md */; };
+		B3661B52EE97297DA04F972C /* PebloQuickLook/QuickLookRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F836F41B5AC06A1E681DA20 /* PebloQuickLook/QuickLookRenderer.swift */; };
+		B77A8B4E1AFA3BF52BD8A579 /* ../fixtures/04-local-assets in Resources */ = {isa = PBXBuildFile; fileRef = FB57E0208C7F9F785CEFE08D /* ../fixtures/04-local-assets */; };
+		BB7403F993E218C2863DED32 /* PebloUITests/LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6D551453854E0D48AE6FB54 /* PebloUITests/LaunchTests.swift */; };
+		C2567EBD5445F241C7921903 /* Peblo/App/WindowManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86921695DC316AC423632020 /* Peblo/App/WindowManager.swift */; };
+		C538D1CDE6FAC61813F0B25F /* Peblo/Resources/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E3F3E866DECDFD162F4DAB66 /* Peblo/Resources/Assets.xcassets */; };
+		CDA7B632167537E805F8FC05 /* Peblo/WebView/MarkdownWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 739016443E250E1499A9296F /* Peblo/WebView/MarkdownWebView.swift */; };
+		D03E613BC1E98E133020DF2B /* Peblo/Resources/en.lproj in Resources */ = {isa = PBXBuildFile; fileRef = 4292F29AE893656ED08F6DF7 /* Peblo/Resources/en.lproj */; };
+		D56E77635B3578BDADBA8817 /* PebloQuickLook/Resources/LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = BE255D851E193B226B45CF58 /* PebloQuickLook/Resources/LICENSE */; };
+		DEC2138B452F8B6CD3A23F90 /* ../fixtures in Resources */ = {isa = PBXBuildFile; fileRef = 3649684F8B016D05DD834950 /* ../fixtures */; };
+		E278CD65803E7290E115149F /* Peblo/Views/Settings/SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFC8014F545A9C9251292831 /* Peblo/Views/Settings/SettingsView.swift */; };
+		F3E84E6F64FB33346C042B03 /* PebloTests/ReaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2421807D9D6CD6A084BA0C2C /* PebloTests/ReaderTests.swift */; };
+		F8C3DDA80DD66DBB2A4D46B2 /* Peblo/App/WindowSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE8ED1E58535C99F32D6E36 /* Peblo/App/WindowSession.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0C20A1659CE4B2AE4EF9D88E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 69707CE05A56314832F4DCA8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7CA24D0B4F7CF278DE59DA16;
+			remoteInfo = PebloQuickLook;
 		};
-		"D64D818A4C8926D98F98E466" = {
-			"isa" = "PBXFileReference";
-			"explicitFileType" = "wrapper.application";
-			"path" = "Peblo.app";
-			"sourceTree" = "BUILT_PRODUCTS_DIR";
-			"includeInIndex" = 0;
+		83650371919F3B3F55E4C8FA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 69707CE05A56314832F4DCA8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 08D99AD504C05BF8A7F3B4BF;
+			remoteInfo = Peblo;
 		};
-		"A692A0A323283196D98ADE93" = {
-			"isa" = "PBXFileReference";
-			"explicitFileType" = "wrapper.app-extension";
-			"path" = "PebloQuickLook.appex";
-			"sourceTree" = "BUILT_PRODUCTS_DIR";
-			"includeInIndex" = 0;
+		F4444F505FCF5704DCC8EBC2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 69707CE05A56314832F4DCA8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 08D99AD504C05BF8A7F3B4BF;
+			remoteInfo = Peblo;
 		};
-		"C2E38F32D189D40C56725A8E" = {
-			"isa" = "PBXFileReference";
-			"explicitFileType" = "wrapper.cfbundle";
-			"path" = "PebloTests.xctest";
-			"sourceTree" = "BUILT_PRODUCTS_DIR";
-			"includeInIndex" = 0;
-		};
-		"D663F580DE115BAA6D368651" = {
-			"isa" = "PBXFileReference";
-			"explicitFileType" = "wrapper.cfbundle";
-			"path" = "PebloUITests.xctest";
-			"sourceTree" = "BUILT_PRODUCTS_DIR";
-			"includeInIndex" = 0;
-		};
-		"03740433F4FECE820E348D18" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/App/AppDelegate.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"782C34FF80F4D37939081B99" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "03740433F4FECE820E348D18";
-		};
-		"C9A8C03B4DA5341050971205" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/App/ExportCoordinator.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"4A836430AA41803F55F7F281" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "C9A8C03B4DA5341050971205";
-		};
-		"36A4433D7660E148E0E1F6B9" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/App/Preferences.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"4C5D502C6E94B586D493923E" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "36A4433D7660E148E0E1F6B9";
-		};
-		"EF8D937DC92DE166408ACD75" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/App/ReaderTab.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"16EB63F7A8480335A3F9B4CB" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "EF8D937DC92DE166408ACD75";
-		};
-		"86921695DC316AC423632020" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/App/WindowManager.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"C2567EBD5445F241C7921903" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "86921695DC316AC423632020";
-		};
-		"FAE8ED1E58535C99F32D6E36" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/App/WindowSession.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"F8C3DDA80DD66DBB2A4D46B2" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "FAE8ED1E58535C99F32D6E36";
-		};
-		"32720D35AC4B0ACCBBE31B75" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/PebloApp.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"A7F9815CA7A210F513060F22" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "32720D35AC4B0ACCBBE31B75";
-		};
-		"F795557862286CB4DE63F07A" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/Views/MainWindowView.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"74EBAE8B53745DED4F378157" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "F795557862286CB4DE63F07A";
-		};
-		"C689FE8DB88375E69B82F3E8" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/Views/ReaderToolbar.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"161668573923050B8735D214" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "C689FE8DB88375E69B82F3E8";
-		};
-		"FFC8014F545A9C9251292831" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/Views/Settings/SettingsView.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"E278CD65803E7290E115149F" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "FFC8014F545A9C9251292831";
-		};
-		"739016443E250E1499A9296F" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/WebView/MarkdownWebView.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"CDA7B632167537E805F8FC05" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "739016443E250E1499A9296F";
-		};
-		"BA21DFF3320ACE3A24C1CBB9" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/WebView/SchemeHandlers.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"70A1B1FBF55264A9DA88720C" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "BA21DFF3320ACE3A24C1CBB9";
-		};
-		"9D7B9D490F0207338747A0FD" = {
-			"isa" = "PBXSourcesBuildPhase";
-			"buildActionMask" = 2147483647;
-			"files" = (
-				"782C34FF80F4D37939081B99",
-				"4A836430AA41803F55F7F281",
-				"4C5D502C6E94B586D493923E",
-				"16EB63F7A8480335A3F9B4CB",
-				"C2567EBD5445F241C7921903",
-				"F8C3DDA80DD66DBB2A4D46B2",
-				"A7F9815CA7A210F513060F22",
-				"74EBAE8B53745DED4F378157",
-				"161668573923050B8735D214",
-				"E278CD65803E7290E115149F",
-				"CDA7B632167537E805F8FC05",
-				"70A1B1FBF55264A9DA88720C",
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5028405AE7D0045DEC7B6F5F /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				43CACC92C8A5987CB3B90CD1 /* PebloQuickLook.appex in Embed Foundation Extensions */,
 			);
-			"runOnlyForDeploymentPostprocessing" = 0;
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
 		};
-		"218C1E7BF1DA142E182B89E1" = {
-			"isa" = "XCSwiftPackageProductDependency";
-			"package" = "698A8318FD4032C021BB46DD";
-			"productName" = "PebloCore";
-		};
-		"67CB0D0134E68F8442E210F8" = {
-			"isa" = "PBXBuildFile";
-			"productRef" = "218C1E7BF1DA142E182B89E1";
-		};
-		"2A3ABFA57BB5C23A6EE2BE95" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/Resources/WebApp";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "folder";
-		};
-		"9B4761EE49F35E61425DD376" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "2A3ABFA57BB5C23A6EE2BE95";
-		};
-		"656A52FF782035F1864EF65E" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/Resources/PrivacyInfo.xcprivacy";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text.xml";
-		};
-		"A3539F93B114A209E8AD187A" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "656A52FF782035F1864EF65E";
-		};
-		"9367FCCBADA905F52330CC9C" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/Resources/LICENSE";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text";
-		};
-		"4692CA99274BA63CC1AD2546" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "9367FCCBADA905F52330CC9C";
-		};
-		"0A1AA2188691F2E1EEF3EE36" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/Resources/THIRD_PARTY_NOTICES.txt";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text";
-		};
-		"31BB91F99F1034277EDB2E51" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "0A1AA2188691F2E1EEF3EE36";
-		};
-		"A2AD002B61F8F877425E09BE" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/Info.plist";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text.plist.xml";
-		};
-		"605425418E24FEB6CE37D296" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/Peblo.entitlements";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text.plist.entitlements";
-		};
-		"E3F3E866DECDFD162F4DAB66" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/Resources/Assets.xcassets";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "folder.assetcatalog";
-		};
-		"C538D1CDE6FAC61813F0B25F" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "E3F3E866DECDFD162F4DAB66";
-		};
-		"4292F29AE893656ED08F6DF7" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/Resources/en.lproj";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "folder";
-		};
-		"D03E613BC1E98E133020DF2B" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "4292F29AE893656ED08F6DF7";
-		};
-		"10CB16CA604E734A24BA6D31" = {
-			"isa" = "PBXFileReference";
-			"path" = "Peblo/Resources/zh-Hans.lproj";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "folder";
-		};
-		"A9D46FBBAB643C92A421A2FD" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "10CB16CA604E734A24BA6D31";
-		};
-		"5E97194D47FAE2C40364087F" = {
-			"isa" = "PBXFrameworksBuildPhase";
-			"buildActionMask" = 2147483647;
-			"files" = (
-				"67CB0D0134E68F8442E210F8",
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		03740433F4FECE820E348D18 /* Peblo/App/AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Peblo/App/AppDelegate.swift; sourceTree = "<group>"; };
+		0A1AA2188691F2E1EEF3EE36 /* Peblo/Resources/THIRD_PARTY_NOTICES.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Peblo/Resources/THIRD_PARTY_NOTICES.txt; sourceTree = "<group>"; };
+		0B12B194CE63CDACADE1ACC7 /* ../fixtures/03-math-latex.md */ = {isa = PBXFileReference; lastKnownFileType = text; path = "../fixtures/03-math-latex.md"; sourceTree = "<group>"; };
+		0B896B3BC9FE4AAF8A766888 /* Config/Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Base.xcconfig; sourceTree = "<group>"; };
+		10CB16CA604E734A24BA6D31 /* Peblo/Resources/zh-Hans.lproj */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "Peblo/Resources/zh-Hans.lproj"; sourceTree = "<group>"; };
+		1514E07F298BB5BB2B3CA2CA /* ../fixtures/01-gfm-basics.md */ = {isa = PBXFileReference; lastKnownFileType = text; path = "../fixtures/01-gfm-basics.md"; sourceTree = "<group>"; };
+		2421807D9D6CD6A084BA0C2C /* PebloTests/ReaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PebloTests/ReaderTests.swift; sourceTree = "<group>"; };
+		2621674D2D052B7E09BAC578 /* PebloQuickLook/Resources/THIRD_PARTY_NOTICES.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = PebloQuickLook/Resources/THIRD_PARTY_NOTICES.txt; sourceTree = "<group>"; };
+		29957B74BD6F3673C8893E63 /* ../fixtures/05-slidev-deck.md */ = {isa = PBXFileReference; lastKnownFileType = text; path = "../fixtures/05-slidev-deck.md"; sourceTree = "<group>"; };
+		2A3ABFA57BB5C23A6EE2BE95 /* Peblo/Resources/WebApp */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Peblo/Resources/WebApp; sourceTree = "<group>"; };
+		2AFCD666C89278A8E9DFA0EC /* PebloQuickLook/PebloQuickLook.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PebloQuickLook/PebloQuickLook.entitlements; sourceTree = "<group>"; };
+		32720D35AC4B0ACCBBE31B75 /* Peblo/PebloApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Peblo/PebloApp.swift; sourceTree = "<group>"; };
+		3649684F8B016D05DD834950 /* ../fixtures */ = {isa = PBXFileReference; lastKnownFileType = folder; path = ../fixtures; sourceTree = "<group>"; };
+		36A4433D7660E148E0E1F6B9 /* Peblo/App/Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Peblo/App/Preferences.swift; sourceTree = "<group>"; };
+		4292F29AE893656ED08F6DF7 /* Peblo/Resources/en.lproj */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Peblo/Resources/en.lproj; sourceTree = "<group>"; };
+		44EE6AB0F46E7884D02BD18A /* ../fixtures/02-diagrams-all.md */ = {isa = PBXFileReference; lastKnownFileType = text; path = "../fixtures/02-diagrams-all.md"; sourceTree = "<group>"; };
+		51395DDDABA325021B4773A1 /* Config/AppStore.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/AppStore.xcconfig; sourceTree = "<group>"; };
+		605425418E24FEB6CE37D296 /* Peblo/Peblo.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Peblo/Peblo.entitlements; sourceTree = "<group>"; };
+		613D96639046FFCC226D1CA4 /* PebloQuickLook/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PebloQuickLook/Info.plist; sourceTree = "<group>"; };
+		656A52FF782035F1864EF65E /* Peblo/Resources/PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = Peblo/Resources/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		6F25CA4A260F5022702E57C5 /* PebloTests/QuickLookTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PebloTests/QuickLookTests.swift; sourceTree = "<group>"; };
+		739016443E250E1499A9296F /* Peblo/WebView/MarkdownWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Peblo/WebView/MarkdownWebView.swift; sourceTree = "<group>"; };
+		7F836F41B5AC06A1E681DA20 /* PebloQuickLook/QuickLookRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PebloQuickLook/QuickLookRenderer.swift; sourceTree = "<group>"; };
+		86921695DC316AC423632020 /* Peblo/App/WindowManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Peblo/App/WindowManager.swift; sourceTree = "<group>"; };
+		907FED47DF781BADCBB8318D /* Config/DeveloperID.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/DeveloperID.xcconfig; sourceTree = "<group>"; };
+		9367FCCBADA905F52330CC9C /* Peblo/Resources/LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = Peblo/Resources/LICENSE; sourceTree = "<group>"; };
+		95DC814099A26E48ADDA52B0 /* Config/Development.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Development.xcconfig; sourceTree = "<group>"; };
+		A2AD002B61F8F877425E09BE /* Peblo/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Peblo/Info.plist; sourceTree = "<group>"; };
+		A692A0A323283196D98ADE93 /* PebloQuickLook.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PebloQuickLook.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		ADC815CFE21CBA4FD3735EB9 /* PebloQuickLook/Resources/QuickLook */ = {isa = PBXFileReference; lastKnownFileType = folder; path = PebloQuickLook/Resources/QuickLook; sourceTree = "<group>"; };
+		B0AB29DC5240D71081820D21 /* PebloQuickLook/PreviewProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PebloQuickLook/PreviewProvider.swift; sourceTree = "<group>"; };
+		BA21DFF3320ACE3A24C1CBB9 /* Peblo/WebView/SchemeHandlers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Peblo/WebView/SchemeHandlers.swift; sourceTree = "<group>"; };
+		BE255D851E193B226B45CF58 /* PebloQuickLook/Resources/LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = PebloQuickLook/Resources/LICENSE; sourceTree = "<group>"; };
+		C2E38F32D189D40C56725A8E /* PebloTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PebloTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C689FE8DB88375E69B82F3E8 /* Peblo/Views/ReaderToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Peblo/Views/ReaderToolbar.swift; sourceTree = "<group>"; };
+		C9A8C03B4DA5341050971205 /* Peblo/App/ExportCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Peblo/App/ExportCoordinator.swift; sourceTree = "<group>"; };
+		D64D818A4C8926D98F98E466 /* Peblo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Peblo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D663F580DE115BAA6D368651 /* PebloUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PebloUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D6D551453854E0D48AE6FB54 /* PebloUITests/LaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PebloUITests/LaunchTests.swift; sourceTree = "<group>"; };
+		E3F3E866DECDFD162F4DAB66 /* Peblo/Resources/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Peblo/Resources/Assets.xcassets; sourceTree = "<group>"; };
+		EF8D937DC92DE166408ACD75 /* Peblo/App/ReaderTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Peblo/App/ReaderTab.swift; sourceTree = "<group>"; };
+		F1B726421759C91F519AA6CD /* PebloQuickLook/Resources/PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PebloQuickLook/Resources/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		F25F0997F14F46DEA1FF02BE /* ../fixtures/06-xss-security.md */ = {isa = PBXFileReference; lastKnownFileType = text; path = "../fixtures/06-xss-security.md"; sourceTree = "<group>"; };
+		F26BD07D82C16AAE034F2E93 /* ../fixtures/07-large-5mb.md */ = {isa = PBXFileReference; lastKnownFileType = text; path = "../fixtures/07-large-5mb.md"; sourceTree = "<group>"; };
+		F795557862286CB4DE63F07A /* Peblo/Views/MainWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Peblo/Views/MainWindowView.swift; sourceTree = "<group>"; };
+		FAE8ED1E58535C99F32D6E36 /* Peblo/App/WindowSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Peblo/App/WindowSession.swift; sourceTree = "<group>"; };
+		FB57E0208C7F9F785CEFE08D /* ../fixtures/04-local-assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "../fixtures/04-local-assets"; sourceTree = "<group>"; };
+		FFC8014F545A9C9251292831 /* Peblo/Views/Settings/SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Peblo/Views/Settings/SettingsView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		5D12801AF1BFEF21B1E571E5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
-			"runOnlyForDeploymentPostprocessing" = 0;
+			runOnlyForDeploymentPostprocessing = 0;
 		};
-		"5106FB90DB8FA8A9C4B84BDA" = {
-			"isa" = "PBXResourcesBuildPhase";
-			"buildActionMask" = 2147483647;
-			"files" = (
-				"9B4761EE49F35E61425DD376",
-				"A3539F93B114A209E8AD187A",
-				"4692CA99274BA63CC1AD2546",
-				"31BB91F99F1034277EDB2E51",
-				"C538D1CDE6FAC61813F0B25F",
-				"D03E613BC1E98E133020DF2B",
-				"A9D46FBBAB643C92A421A2FD",
+		5E97194D47FAE2C40364087F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				67CB0D0134E68F8442E210F8 /* PebloCore in Frameworks */,
 			);
-			"runOnlyForDeploymentPostprocessing" = 0;
+			runOnlyForDeploymentPostprocessing = 0;
 		};
-		"0C20A1659CE4B2AE4EF9D88E" = {
-			"isa" = "PBXContainerItemProxy";
-			"containerPortal" = "69707CE05A56314832F4DCA8";
-			"proxyType" = 1;
-			"remoteGlobalIDString" = "7CA24D0B4F7CF278DE59DA16";
-			"remoteInfo" = "PebloQuickLook";
-		};
-		"801E9FF051CCB16846D3DF50" = {
-			"isa" = "PBXTargetDependency";
-			"target" = "7CA24D0B4F7CF278DE59DA16";
-			"targetProxy" = "0C20A1659CE4B2AE4EF9D88E";
-		};
-		"43CACC92C8A5987CB3B90CD1" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "A692A0A323283196D98ADE93";
-			"settings" = {
-				"ATTRIBUTES" = (
-					"RemoveHeadersOnCopy",
-				);
-			};
-		};
-		"5028405AE7D0045DEC7B6F5F" = {
-			"isa" = "PBXCopyFilesBuildPhase";
-			"buildActionMask" = 2147483647;
-			"files" = (
-				"43CACC92C8A5987CB3B90CD1",
+		71D359D89F68C78E0C13BD67 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
-			"runOnlyForDeploymentPostprocessing" = 0;
-			"dstPath" = "";
-			"dstSubfolderSpec" = 13;
-			"name" = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
 		};
-		"935FE8ACF6E71510EEE7B72E" = {
-			"isa" = "XCBuildConfiguration";
-			"name" = "Debug";
-			"buildSettings" = {
-				"PRODUCT_NAME" = "$(TARGET_NAME)";
-				"PRODUCT_BUNDLE_IDENTIFIER" = "$(PEBLO_BUNDLE_ID_PREFIX)";
-				"INFOPLIST_FILE" = "Peblo/Info.plist";
-				"CODE_SIGN_ENTITLEMENTS" = "Peblo/Peblo.entitlements";
-				"ENABLE_APP_SANDBOX" = "YES";
-				"ENABLE_HARDENED_RUNTIME" = "YES";
-				"PROVISIONING_PROFILE_SPECIFIER" = "$(PEBLO_APP_PROFILE)";
-				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
-			};
-		};
-		"17C04B7D719F45871CFB8137" = {
-			"isa" = "XCBuildConfiguration";
-			"name" = "Release";
-			"buildSettings" = {
-				"PRODUCT_NAME" = "$(TARGET_NAME)";
-				"PRODUCT_BUNDLE_IDENTIFIER" = "$(PEBLO_BUNDLE_ID_PREFIX)";
-				"INFOPLIST_FILE" = "Peblo/Info.plist";
-				"CODE_SIGN_ENTITLEMENTS" = "Peblo/Peblo.entitlements";
-				"ENABLE_APP_SANDBOX" = "YES";
-				"ENABLE_HARDENED_RUNTIME" = "YES";
-				"PROVISIONING_PROFILE_SPECIFIER" = "$(PEBLO_APP_PROFILE)";
-				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
-			};
-		};
-		"5EA4258C6E998C3C83C1FCD7" = {
-			"isa" = "XCConfigurationList";
-			"buildConfigurations" = (
-				"935FE8ACF6E71510EEE7B72E",
-				"17C04B7D719F45871CFB8137",
+		B91EC9072F10ECC221A31ED6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2B6BB3E6C19698BCAF5DF04F /* PebloCore in Frameworks */,
 			);
-			"defaultConfigurationIsVisible" = 0;
-			"defaultConfigurationName" = "Release";
+			runOnlyForDeploymentPostprocessing = 0;
 		};
-		"08D99AD504C05BF8A7F3B4BF" = {
-			"isa" = "PBXNativeTarget";
-			"name" = "Peblo";
-			"productName" = "Peblo";
-			"productReference" = "D64D818A4C8926D98F98E466";
-			"productType" = "com.apple.product-type.application";
-			"dependencies" = (
-				"801E9FF051CCB16846D3DF50",
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0434589830CFD1FF00EEF070 /* Recovered References */ = {
+			isa = PBXGroup;
+			children = (
+				1514E07F298BB5BB2B3CA2CA /* ../fixtures/01-gfm-basics.md */,
+				44EE6AB0F46E7884D02BD18A /* ../fixtures/02-diagrams-all.md */,
+				0B12B194CE63CDACADE1ACC7 /* ../fixtures/03-math-latex.md */,
+				FB57E0208C7F9F785CEFE08D /* ../fixtures/04-local-assets */,
+				29957B74BD6F3673C8893E63 /* ../fixtures/05-slidev-deck.md */,
+				F25F0997F14F46DEA1FF02BE /* ../fixtures/06-xss-security.md */,
+				F26BD07D82C16AAE034F2E93 /* ../fixtures/07-large-5mb.md */,
+				3649684F8B016D05DD834950 /* ../fixtures */,
 			);
-			"buildPhases" = (
-				"9D7B9D490F0207338747A0FD",
-				"5E97194D47FAE2C40364087F",
-				"5106FB90DB8FA8A9C4B84BDA",
-				"5028405AE7D0045DEC7B6F5F",
+			name = "Recovered References";
+			sourceTree = "<group>";
+		};
+		30AB0930BEB34D3DC0DCFFA8 = {
+			isa = PBXGroup;
+			children = (
+				D1E3F797084180C8914C16BD /* Peblo */,
+				C0139AB7D920C7FB05011EF7 /* PebloQuickLook */,
+				5D3AC201EF7A10A925708733 /* PebloTests */,
+				912F6FA6FA8A0CB12B6500B2 /* PebloUITests */,
+				711D1F643E62ADBF2DD59EB8 /* Config */,
+				502C742EE7CD6A049C21A8C7 /* Products */,
+				0434589830CFD1FF00EEF070 /* Recovered References */,
 			);
-			"buildRules" = (
+			sourceTree = "<group>";
+		};
+		502C742EE7CD6A049C21A8C7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D64D818A4C8926D98F98E466 /* Peblo.app */,
+				A692A0A323283196D98ADE93 /* PebloQuickLook.appex */,
+				C2E38F32D189D40C56725A8E /* PebloTests.xctest */,
+				D663F580DE115BAA6D368651 /* PebloUITests.xctest */,
 			);
-			"packageProductDependencies" = (
-				"218C1E7BF1DA142E182B89E1",
+			name = Products;
+			sourceTree = "<group>";
+		};
+		5D3AC201EF7A10A925708733 /* PebloTests */ = {
+			isa = PBXGroup;
+			children = (
+				6F25CA4A260F5022702E57C5 /* PebloTests/QuickLookTests.swift */,
+				2421807D9D6CD6A084BA0C2C /* PebloTests/ReaderTests.swift */,
 			);
-			"buildConfigurationList" = "5EA4258C6E998C3C83C1FCD7";
+			name = PebloTests;
+			sourceTree = "<group>";
 		};
-		"B0AB29DC5240D71081820D21" = {
-			"isa" = "PBXFileReference";
-			"path" = "PebloQuickLook/PreviewProvider.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"6195AF416A301D621206CC38" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "B0AB29DC5240D71081820D21";
-		};
-		"7F836F41B5AC06A1E681DA20" = {
-			"isa" = "PBXFileReference";
-			"path" = "PebloQuickLook/QuickLookRenderer.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"B3661B52EE97297DA04F972C" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "7F836F41B5AC06A1E681DA20";
-		};
-		"C1B1CDE6A26721E737FCFB5A" = {
-			"isa" = "PBXSourcesBuildPhase";
-			"buildActionMask" = 2147483647;
-			"files" = (
-				"6195AF416A301D621206CC38",
-				"B3661B52EE97297DA04F972C",
+		711D1F643E62ADBF2DD59EB8 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				0B896B3BC9FE4AAF8A766888 /* Config/Base.xcconfig */,
+				95DC814099A26E48ADDA52B0 /* Config/Development.xcconfig */,
+				907FED47DF781BADCBB8318D /* Config/DeveloperID.xcconfig */,
+				51395DDDABA325021B4773A1 /* Config/AppStore.xcconfig */,
 			);
-			"runOnlyForDeploymentPostprocessing" = 0;
+			name = Config;
+			sourceTree = "<group>";
 		};
-		"D764E1AD1185D3236C6131A7" = {
-			"isa" = "XCSwiftPackageProductDependency";
-			"package" = "698A8318FD4032C021BB46DD";
-			"productName" = "PebloCore";
-		};
-		"2B6BB3E6C19698BCAF5DF04F" = {
-			"isa" = "PBXBuildFile";
-			"productRef" = "D764E1AD1185D3236C6131A7";
-		};
-		"ADC815CFE21CBA4FD3735EB9" = {
-			"isa" = "PBXFileReference";
-			"path" = "PebloQuickLook/Resources/QuickLook";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "folder";
-		};
-		"68D7364F52D444B0DA11C89F" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "ADC815CFE21CBA4FD3735EB9";
-		};
-		"F1B726421759C91F519AA6CD" = {
-			"isa" = "PBXFileReference";
-			"path" = "PebloQuickLook/Resources/PrivacyInfo.xcprivacy";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text.xml";
-		};
-		"8C259BE43A9B90ADCBB8882A" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "F1B726421759C91F519AA6CD";
-		};
-		"BE255D851E193B226B45CF58" = {
-			"isa" = "PBXFileReference";
-			"path" = "PebloQuickLook/Resources/LICENSE";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text";
-		};
-		"D56E77635B3578BDADBA8817" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "BE255D851E193B226B45CF58";
-		};
-		"2621674D2D052B7E09BAC578" = {
-			"isa" = "PBXFileReference";
-			"path" = "PebloQuickLook/Resources/THIRD_PARTY_NOTICES.txt";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text";
-		};
-		"A7F2B5FBEE3235B6E0C769CD" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "2621674D2D052B7E09BAC578";
-		};
-		"613D96639046FFCC226D1CA4" = {
-			"isa" = "PBXFileReference";
-			"path" = "PebloQuickLook/Info.plist";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text.plist.xml";
-		};
-		"2AFCD666C89278A8E9DFA0EC" = {
-			"isa" = "PBXFileReference";
-			"path" = "PebloQuickLook/PebloQuickLook.entitlements";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text.plist.entitlements";
-		};
-		"B91EC9072F10ECC221A31ED6" = {
-			"isa" = "PBXFrameworksBuildPhase";
-			"buildActionMask" = 2147483647;
-			"files" = (
-				"2B6BB3E6C19698BCAF5DF04F",
+		912F6FA6FA8A0CB12B6500B2 /* PebloUITests */ = {
+			isa = PBXGroup;
+			children = (
+				D6D551453854E0D48AE6FB54 /* PebloUITests/LaunchTests.swift */,
 			);
-			"runOnlyForDeploymentPostprocessing" = 0;
+			name = PebloUITests;
+			sourceTree = "<group>";
 		};
-		"C4BEA30136501B3EE9F426DA" = {
-			"isa" = "PBXResourcesBuildPhase";
-			"buildActionMask" = 2147483647;
-			"files" = (
-				"68D7364F52D444B0DA11C89F",
-				"8C259BE43A9B90ADCBB8882A",
-				"D56E77635B3578BDADBA8817",
-				"A7F2B5FBEE3235B6E0C769CD",
+		C0139AB7D920C7FB05011EF7 /* PebloQuickLook */ = {
+			isa = PBXGroup;
+			children = (
+				B0AB29DC5240D71081820D21 /* PebloQuickLook/PreviewProvider.swift */,
+				7F836F41B5AC06A1E681DA20 /* PebloQuickLook/QuickLookRenderer.swift */,
+				ADC815CFE21CBA4FD3735EB9 /* PebloQuickLook/Resources/QuickLook */,
+				F1B726421759C91F519AA6CD /* PebloQuickLook/Resources/PrivacyInfo.xcprivacy */,
+				BE255D851E193B226B45CF58 /* PebloQuickLook/Resources/LICENSE */,
+				2621674D2D052B7E09BAC578 /* PebloQuickLook/Resources/THIRD_PARTY_NOTICES.txt */,
+				613D96639046FFCC226D1CA4 /* PebloQuickLook/Info.plist */,
+				2AFCD666C89278A8E9DFA0EC /* PebloQuickLook/PebloQuickLook.entitlements */,
 			);
-			"runOnlyForDeploymentPostprocessing" = 0;
+			name = PebloQuickLook;
+			sourceTree = "<group>";
 		};
-		"6DE93103B3572328C1422A73" = {
-			"isa" = "XCBuildConfiguration";
-			"name" = "Debug";
-			"buildSettings" = {
-				"PRODUCT_NAME" = "$(TARGET_NAME)";
-				"PRODUCT_BUNDLE_IDENTIFIER" = "$(PEBLO_BUNDLE_ID_PREFIX).QuickLook";
-				"INFOPLIST_FILE" = "PebloQuickLook/Info.plist";
-				"CODE_SIGN_ENTITLEMENTS" = "PebloQuickLook/PebloQuickLook.entitlements";
-				"ENABLE_APP_SANDBOX" = "YES";
-				"ENABLE_HARDENED_RUNTIME" = "YES";
-				"PROVISIONING_PROFILE_SPECIFIER" = "$(PEBLO_QUICKLOOK_PROFILE)";
-				"APPLICATION_EXTENSION_API_ONLY" = "YES";
-				"SKIP_INSTALL" = "YES";
-			};
-		};
-		"F137C6E1973E2571AA9E0A51" = {
-			"isa" = "XCBuildConfiguration";
-			"name" = "Release";
-			"buildSettings" = {
-				"PRODUCT_NAME" = "$(TARGET_NAME)";
-				"PRODUCT_BUNDLE_IDENTIFIER" = "$(PEBLO_BUNDLE_ID_PREFIX).QuickLook";
-				"INFOPLIST_FILE" = "PebloQuickLook/Info.plist";
-				"CODE_SIGN_ENTITLEMENTS" = "PebloQuickLook/PebloQuickLook.entitlements";
-				"ENABLE_APP_SANDBOX" = "YES";
-				"ENABLE_HARDENED_RUNTIME" = "YES";
-				"PROVISIONING_PROFILE_SPECIFIER" = "$(PEBLO_QUICKLOOK_PROFILE)";
-				"APPLICATION_EXTENSION_API_ONLY" = "YES";
-				"SKIP_INSTALL" = "YES";
-			};
-		};
-		"EEC6B56CDCC11C8997544BD3" = {
-			"isa" = "XCConfigurationList";
-			"buildConfigurations" = (
-				"6DE93103B3572328C1422A73",
-				"F137C6E1973E2571AA9E0A51",
+		D1E3F797084180C8914C16BD /* Peblo */ = {
+			isa = PBXGroup;
+			children = (
+				03740433F4FECE820E348D18 /* Peblo/App/AppDelegate.swift */,
+				C9A8C03B4DA5341050971205 /* Peblo/App/ExportCoordinator.swift */,
+				36A4433D7660E148E0E1F6B9 /* Peblo/App/Preferences.swift */,
+				EF8D937DC92DE166408ACD75 /* Peblo/App/ReaderTab.swift */,
+				86921695DC316AC423632020 /* Peblo/App/WindowManager.swift */,
+				FAE8ED1E58535C99F32D6E36 /* Peblo/App/WindowSession.swift */,
+				32720D35AC4B0ACCBBE31B75 /* Peblo/PebloApp.swift */,
+				F795557862286CB4DE63F07A /* Peblo/Views/MainWindowView.swift */,
+				C689FE8DB88375E69B82F3E8 /* Peblo/Views/ReaderToolbar.swift */,
+				FFC8014F545A9C9251292831 /* Peblo/Views/Settings/SettingsView.swift */,
+				739016443E250E1499A9296F /* Peblo/WebView/MarkdownWebView.swift */,
+				BA21DFF3320ACE3A24C1CBB9 /* Peblo/WebView/SchemeHandlers.swift */,
+				2A3ABFA57BB5C23A6EE2BE95 /* Peblo/Resources/WebApp */,
+				656A52FF782035F1864EF65E /* Peblo/Resources/PrivacyInfo.xcprivacy */,
+				9367FCCBADA905F52330CC9C /* Peblo/Resources/LICENSE */,
+				0A1AA2188691F2E1EEF3EE36 /* Peblo/Resources/THIRD_PARTY_NOTICES.txt */,
+				A2AD002B61F8F877425E09BE /* Peblo/Info.plist */,
+				605425418E24FEB6CE37D296 /* Peblo/Peblo.entitlements */,
+				E3F3E866DECDFD162F4DAB66 /* Peblo/Resources/Assets.xcassets */,
+				4292F29AE893656ED08F6DF7 /* Peblo/Resources/en.lproj */,
+				10CB16CA604E734A24BA6D31 /* Peblo/Resources/zh-Hans.lproj */,
 			);
-			"defaultConfigurationIsVisible" = 0;
-			"defaultConfigurationName" = "Release";
+			name = Peblo;
+			sourceTree = "<group>";
 		};
-		"7CA24D0B4F7CF278DE59DA16" = {
-			"isa" = "PBXNativeTarget";
-			"name" = "PebloQuickLook";
-			"productName" = "PebloQuickLook";
-			"productReference" = "A692A0A323283196D98ADE93";
-			"productType" = "com.apple.product-type.app-extension";
-			"dependencies" = (
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		08D99AD504C05BF8A7F3B4BF /* Peblo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5EA4258C6E998C3C83C1FCD7 /* Build configuration list for PBXNativeTarget "Peblo" */;
+			buildPhases = (
+				9D7B9D490F0207338747A0FD /* Sources */,
+				5E97194D47FAE2C40364087F /* Frameworks */,
+				5106FB90DB8FA8A9C4B84BDA /* Resources */,
+				5028405AE7D0045DEC7B6F5F /* Embed Foundation Extensions */,
 			);
-			"buildPhases" = (
-				"C1B1CDE6A26721E737FCFB5A",
-				"B91EC9072F10ECC221A31ED6",
-				"C4BEA30136501B3EE9F426DA",
+			buildRules = (
 			);
-			"buildRules" = (
+			dependencies = (
+				801E9FF051CCB16846D3DF50 /* PBXTargetDependency */,
 			);
-			"packageProductDependencies" = (
-				"D764E1AD1185D3236C6131A7",
+			name = Peblo;
+			packageProductDependencies = (
+				218C1E7BF1DA142E182B89E1 /* PebloCore */,
 			);
-			"buildConfigurationList" = "EEC6B56CDCC11C8997544BD3";
+			productName = Peblo;
+			productReference = D64D818A4C8926D98F98E466 /* Peblo.app */;
+			productType = "com.apple.product-type.application";
 		};
-		"6F25CA4A260F5022702E57C5" = {
-			"isa" = "PBXFileReference";
-			"path" = "PebloTests/QuickLookTests.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"2FADFE880E231B6F236523E8" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "6F25CA4A260F5022702E57C5";
-		};
-		"2421807D9D6CD6A084BA0C2C" = {
-			"isa" = "PBXFileReference";
-			"path" = "PebloTests/ReaderTests.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"F3E84E6F64FB33346C042B03" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "2421807D9D6CD6A084BA0C2C";
-		};
-		"51A791271082477DB35100E6" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "7F836F41B5AC06A1E681DA20";
-		};
-		"23BB56F6288EBCB4D456875C" = {
-			"isa" = "PBXSourcesBuildPhase";
-			"buildActionMask" = 2147483647;
-			"files" = (
-				"2FADFE880E231B6F236523E8",
-				"F3E84E6F64FB33346C042B03",
-				"51A791271082477DB35100E6",
+		454CC38BACC2FA83B17D9DE2 /* PebloUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AF94841D1EF93D9FDB0512BF /* Build configuration list for PBXNativeTarget "PebloUITests" */;
+			buildPhases = (
+				F5420289B58AB1C78212685B /* Sources */,
+				5D12801AF1BFEF21B1E571E5 /* Frameworks */,
+				99E9E3AF3A0AF533A4D47AD0 /* Resources */,
 			);
-			"runOnlyForDeploymentPostprocessing" = 0;
-		};
-		"83650371919F3B3F55E4C8FA" = {
-			"isa" = "PBXContainerItemProxy";
-			"containerPortal" = "69707CE05A56314832F4DCA8";
-			"proxyType" = 1;
-			"remoteGlobalIDString" = "08D99AD504C05BF8A7F3B4BF";
-			"remoteInfo" = "Peblo";
-		};
-		"7C2FE136868C674128C2271E" = {
-			"isa" = "PBXTargetDependency";
-			"target" = "08D99AD504C05BF8A7F3B4BF";
-			"targetProxy" = "83650371919F3B3F55E4C8FA";
-		};
-		"1514E07F298BB5BB2B3CA2CA" = {
-			"isa" = "PBXFileReference";
-			"path" = "../fixtures/01-gfm-basics.md";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text";
-		};
-		"001DD64204444D841A7DE573" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "1514E07F298BB5BB2B3CA2CA";
-		};
-		"44EE6AB0F46E7884D02BD18A" = {
-			"isa" = "PBXFileReference";
-			"path" = "../fixtures/02-diagrams-all.md";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text";
-		};
-		"65EC6959B2A4AF358D137C0E" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "44EE6AB0F46E7884D02BD18A";
-		};
-		"0B12B194CE63CDACADE1ACC7" = {
-			"isa" = "PBXFileReference";
-			"path" = "../fixtures/03-math-latex.md";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text";
-		};
-		"093F75C5F1A57CF65E79886D" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "0B12B194CE63CDACADE1ACC7";
-		};
-		"FB57E0208C7F9F785CEFE08D" = {
-			"isa" = "PBXFileReference";
-			"path" = "../fixtures/04-local-assets";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "folder";
-		};
-		"B77A8B4E1AFA3BF52BD8A579" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "FB57E0208C7F9F785CEFE08D";
-		};
-		"29957B74BD6F3673C8893E63" = {
-			"isa" = "PBXFileReference";
-			"path" = "../fixtures/05-slidev-deck.md";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text";
-		};
-		"ABC93D0F9E63333E16CC56AB" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "29957B74BD6F3673C8893E63";
-		};
-		"F25F0997F14F46DEA1FF02BE" = {
-			"isa" = "PBXFileReference";
-			"path" = "../fixtures/06-xss-security.md";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text";
-		};
-		"9D3ECFCA9EC24970697449A9" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "F25F0997F14F46DEA1FF02BE";
-		};
-		"F26BD07D82C16AAE034F2E93" = {
-			"isa" = "PBXFileReference";
-			"path" = "../fixtures/07-large-5mb.md";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text";
-		};
-		"9317470C7532A22392AC2ACB" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "F26BD07D82C16AAE034F2E93";
-		};
-		"71D359D89F68C78E0C13BD67" = {
-			"isa" = "PBXFrameworksBuildPhase";
-			"buildActionMask" = 2147483647;
-			"files" = (
+			buildRules = (
 			);
-			"runOnlyForDeploymentPostprocessing" = 0;
-		};
-		"996006CC3DE2ED3A852320F0" = {
-			"isa" = "PBXResourcesBuildPhase";
-			"buildActionMask" = 2147483647;
-			"files" = (
-				"001DD64204444D841A7DE573",
-				"65EC6959B2A4AF358D137C0E",
-				"093F75C5F1A57CF65E79886D",
-				"B77A8B4E1AFA3BF52BD8A579",
-				"ABC93D0F9E63333E16CC56AB",
-				"9D3ECFCA9EC24970697449A9",
-				"9317470C7532A22392AC2ACB",
+			dependencies = (
+				27FB285BB6F3A2ADC03FE2B5 /* PBXTargetDependency */,
 			);
-			"runOnlyForDeploymentPostprocessing" = 0;
-		};
-		"D6DF075349109902E387F2EF" = {
-			"isa" = "XCBuildConfiguration";
-			"name" = "Debug";
-			"buildSettings" = {
-				"PRODUCT_NAME" = "$(TARGET_NAME)";
-				"PRODUCT_BUNDLE_IDENTIFIER" = "$(PEBLO_BUNDLE_ID_PREFIX).Tests";
-				"GENERATE_INFOPLIST_FILE" = "YES";
-				"SKIP_INSTALL" = "YES";
-				"TEST_HOST" = "$(BUILT_PRODUCTS_DIR)/Peblo.app/Contents/MacOS/Peblo";
-				"BUNDLE_LOADER" = "$(TEST_HOST)";
-			};
-		};
-		"537CA65D8E916CEDC95B2650" = {
-			"isa" = "XCBuildConfiguration";
-			"name" = "Release";
-			"buildSettings" = {
-				"PRODUCT_NAME" = "$(TARGET_NAME)";
-				"PRODUCT_BUNDLE_IDENTIFIER" = "$(PEBLO_BUNDLE_ID_PREFIX).Tests";
-				"GENERATE_INFOPLIST_FILE" = "YES";
-				"SKIP_INSTALL" = "YES";
-				"TEST_HOST" = "$(BUILT_PRODUCTS_DIR)/Peblo.app/Contents/MacOS/Peblo";
-				"BUNDLE_LOADER" = "$(TEST_HOST)";
-			};
-		};
-		"CF230AD748768A98E4A92E72" = {
-			"isa" = "XCConfigurationList";
-			"buildConfigurations" = (
-				"D6DF075349109902E387F2EF",
-				"537CA65D8E916CEDC95B2650",
+			name = PebloUITests;
+			packageProductDependencies = (
 			);
-			"defaultConfigurationIsVisible" = 0;
-			"defaultConfigurationName" = "Release";
+			productName = PebloUITests;
+			productReference = D663F580DE115BAA6D368651 /* PebloUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
-		"863759DD457580EE50D66BCE" = {
-			"isa" = "PBXNativeTarget";
-			"name" = "PebloTests";
-			"productName" = "PebloTests";
-			"productReference" = "C2E38F32D189D40C56725A8E";
-			"productType" = "com.apple.product-type.bundle.unit-test";
-			"dependencies" = (
-				"7C2FE136868C674128C2271E",
+		7CA24D0B4F7CF278DE59DA16 /* PebloQuickLook */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EEC6B56CDCC11C8997544BD3 /* Build configuration list for PBXNativeTarget "PebloQuickLook" */;
+			buildPhases = (
+				C1B1CDE6A26721E737FCFB5A /* Sources */,
+				B91EC9072F10ECC221A31ED6 /* Frameworks */,
+				C4BEA30136501B3EE9F426DA /* Resources */,
 			);
-			"buildPhases" = (
-				"23BB56F6288EBCB4D456875C",
-				"71D359D89F68C78E0C13BD67",
-				"996006CC3DE2ED3A852320F0",
+			buildRules = (
 			);
-			"buildRules" = (
+			dependencies = (
 			);
-			"packageProductDependencies" = (
+			name = PebloQuickLook;
+			packageProductDependencies = (
+				D764E1AD1185D3236C6131A7 /* PebloCore */,
 			);
-			"buildConfigurationList" = "CF230AD748768A98E4A92E72";
+			productName = PebloQuickLook;
+			productReference = A692A0A323283196D98ADE93 /* PebloQuickLook.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
-		"D6D551453854E0D48AE6FB54" = {
-			"isa" = "PBXFileReference";
-			"path" = "PebloUITests/LaunchTests.swift";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "sourcecode.swift";
-		};
-		"BB7403F993E218C2863DED32" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "D6D551453854E0D48AE6FB54";
-		};
-		"F5420289B58AB1C78212685B" = {
-			"isa" = "PBXSourcesBuildPhase";
-			"buildActionMask" = 2147483647;
-			"files" = (
-				"BB7403F993E218C2863DED32",
+		863759DD457580EE50D66BCE /* PebloTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CF230AD748768A98E4A92E72 /* Build configuration list for PBXNativeTarget "PebloTests" */;
+			buildPhases = (
+				23BB56F6288EBCB4D456875C /* Sources */,
+				71D359D89F68C78E0C13BD67 /* Frameworks */,
+				996006CC3DE2ED3A852320F0 /* Resources */,
 			);
-			"runOnlyForDeploymentPostprocessing" = 0;
-		};
-		"F4444F505FCF5704DCC8EBC2" = {
-			"isa" = "PBXContainerItemProxy";
-			"containerPortal" = "69707CE05A56314832F4DCA8";
-			"proxyType" = 1;
-			"remoteGlobalIDString" = "08D99AD504C05BF8A7F3B4BF";
-			"remoteInfo" = "Peblo";
-		};
-		"27FB285BB6F3A2ADC03FE2B5" = {
-			"isa" = "PBXTargetDependency";
-			"target" = "08D99AD504C05BF8A7F3B4BF";
-			"targetProxy" = "F4444F505FCF5704DCC8EBC2";
-		};
-		"3649684F8B016D05DD834950" = {
-			"isa" = "PBXFileReference";
-			"path" = "../fixtures";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "folder";
-		};
-		"DEC2138B452F8B6CD3A23F90" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "3649684F8B016D05DD834950";
-		};
-		"5D12801AF1BFEF21B1E571E5" = {
-			"isa" = "PBXFrameworksBuildPhase";
-			"buildActionMask" = 2147483647;
-			"files" = (
+			buildRules = (
 			);
-			"runOnlyForDeploymentPostprocessing" = 0;
-		};
-		"99E9E3AF3A0AF533A4D47AD0" = {
-			"isa" = "PBXResourcesBuildPhase";
-			"buildActionMask" = 2147483647;
-			"files" = (
-				"DEC2138B452F8B6CD3A23F90",
+			dependencies = (
+				7C2FE136868C674128C2271E /* PBXTargetDependency */,
 			);
-			"runOnlyForDeploymentPostprocessing" = 0;
-		};
-		"1E55C6629C06C90B0507B701" = {
-			"isa" = "XCBuildConfiguration";
-			"name" = "Debug";
-			"buildSettings" = {
-				"PRODUCT_NAME" = "$(TARGET_NAME)";
-				"PRODUCT_BUNDLE_IDENTIFIER" = "$(PEBLO_BUNDLE_ID_PREFIX).UITests";
-				"GENERATE_INFOPLIST_FILE" = "YES";
-				"SKIP_INSTALL" = "YES";
-				"TEST_TARGET_NAME" = "Peblo";
-			};
-		};
-		"8852FB810EA3EB28F94DB249" = {
-			"isa" = "XCBuildConfiguration";
-			"name" = "Release";
-			"buildSettings" = {
-				"PRODUCT_NAME" = "$(TARGET_NAME)";
-				"PRODUCT_BUNDLE_IDENTIFIER" = "$(PEBLO_BUNDLE_ID_PREFIX).UITests";
-				"GENERATE_INFOPLIST_FILE" = "YES";
-				"SKIP_INSTALL" = "YES";
-				"TEST_TARGET_NAME" = "Peblo";
-			};
-		};
-		"AF94841D1EF93D9FDB0512BF" = {
-			"isa" = "XCConfigurationList";
-			"buildConfigurations" = (
-				"1E55C6629C06C90B0507B701",
-				"8852FB810EA3EB28F94DB249",
+			name = PebloTests;
+			packageProductDependencies = (
 			);
-			"defaultConfigurationIsVisible" = 0;
-			"defaultConfigurationName" = "Release";
+			productName = PebloTests;
+			productReference = C2E38F32D189D40C56725A8E /* PebloTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		"454CC38BACC2FA83B17D9DE2" = {
-			"isa" = "PBXNativeTarget";
-			"name" = "PebloUITests";
-			"productName" = "PebloUITests";
-			"productReference" = "D663F580DE115BAA6D368651";
-			"productType" = "com.apple.product-type.bundle.ui-testing";
-			"dependencies" = (
-				"27FB285BB6F3A2ADC03FE2B5",
-			);
-			"buildPhases" = (
-				"F5420289B58AB1C78212685B",
-				"5D12801AF1BFEF21B1E571E5",
-				"99E9E3AF3A0AF533A4D47AD0",
-			);
-			"buildRules" = (
-			);
-			"packageProductDependencies" = (
-			);
-			"buildConfigurationList" = "AF94841D1EF93D9FDB0512BF";
-		};
-		"D1E3F797084180C8914C16BD" = {
-			"isa" = "PBXGroup";
-			"name" = "Peblo";
-			"sourceTree" = "<group>";
-			"children" = (
-				"03740433F4FECE820E348D18",
-				"C9A8C03B4DA5341050971205",
-				"36A4433D7660E148E0E1F6B9",
-				"EF8D937DC92DE166408ACD75",
-				"86921695DC316AC423632020",
-				"FAE8ED1E58535C99F32D6E36",
-				"32720D35AC4B0ACCBBE31B75",
-				"F795557862286CB4DE63F07A",
-				"C689FE8DB88375E69B82F3E8",
-				"FFC8014F545A9C9251292831",
-				"739016443E250E1499A9296F",
-				"BA21DFF3320ACE3A24C1CBB9",
-				"2A3ABFA57BB5C23A6EE2BE95",
-				"656A52FF782035F1864EF65E",
-				"9367FCCBADA905F52330CC9C",
-				"0A1AA2188691F2E1EEF3EE36",
-				"A2AD002B61F8F877425E09BE",
-				"605425418E24FEB6CE37D296",
-				"E3F3E866DECDFD162F4DAB66",
-				"4292F29AE893656ED08F6DF7",
-				"10CB16CA604E734A24BA6D31",
-			);
-		};
-		"C0139AB7D920C7FB05011EF7" = {
-			"isa" = "PBXGroup";
-			"name" = "PebloQuickLook";
-			"sourceTree" = "<group>";
-			"children" = (
-				"B0AB29DC5240D71081820D21",
-				"7F836F41B5AC06A1E681DA20",
-				"ADC815CFE21CBA4FD3735EB9",
-				"F1B726421759C91F519AA6CD",
-				"BE255D851E193B226B45CF58",
-				"2621674D2D052B7E09BAC578",
-				"613D96639046FFCC226D1CA4",
-				"2AFCD666C89278A8E9DFA0EC",
-			);
-		};
-		"5D3AC201EF7A10A925708733" = {
-			"isa" = "PBXGroup";
-			"name" = "PebloTests";
-			"sourceTree" = "<group>";
-			"children" = (
-				"6F25CA4A260F5022702E57C5",
-				"2421807D9D6CD6A084BA0C2C",
-			);
-		};
-		"912F6FA6FA8A0CB12B6500B2" = {
-			"isa" = "PBXGroup";
-			"name" = "PebloUITests";
-			"sourceTree" = "<group>";
-			"children" = (
-				"D6D551453854E0D48AE6FB54",
-			);
-		};
-		"502C742EE7CD6A049C21A8C7" = {
-			"isa" = "PBXGroup";
-			"name" = "Products";
-			"children" = (
-				"D64D818A4C8926D98F98E466",
-				"A692A0A323283196D98ADE93",
-				"C2E38F32D189D40C56725A8E",
-				"D663F580DE115BAA6D368651",
-			);
-			"sourceTree" = "<group>";
-		};
-		"0B896B3BC9FE4AAF8A766888" = {
-			"isa" = "PBXFileReference";
-			"path" = "Config/Base.xcconfig";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text.xcconfig";
-		};
-		"95DC814099A26E48ADDA52B0" = {
-			"isa" = "PBXFileReference";
-			"path" = "Config/Development.xcconfig";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text.xcconfig";
-		};
-		"907FED47DF781BADCBB8318D" = {
-			"isa" = "PBXFileReference";
-			"path" = "Config/DeveloperID.xcconfig";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text.xcconfig";
-		};
-		"51395DDDABA325021B4773A1" = {
-			"isa" = "PBXFileReference";
-			"path" = "Config/AppStore.xcconfig";
-			"sourceTree" = "<group>";
-			"lastKnownFileType" = "text.xcconfig";
-		};
-		"711D1F643E62ADBF2DD59EB8" = {
-			"isa" = "PBXGroup";
-			"name" = "Config";
-			"sourceTree" = "<group>";
-			"children" = (
-				"0B896B3BC9FE4AAF8A766888",
-				"95DC814099A26E48ADDA52B0",
-				"907FED47DF781BADCBB8318D",
-				"51395DDDABA325021B4773A1",
-			);
-		};
-		"30AB0930BEB34D3DC0DCFFA8" = {
-			"isa" = "PBXGroup";
-			"children" = (
-				"D1E3F797084180C8914C16BD",
-				"C0139AB7D920C7FB05011EF7",
-				"5D3AC201EF7A10A925708733",
-				"912F6FA6FA8A0CB12B6500B2",
-				"711D1F643E62ADBF2DD59EB8",
-				"502C742EE7CD6A049C21A8C7",
-			);
-			"sourceTree" = "<group>";
-		};
-		"958E10D65D07B74203DEC1C3" = {
-			"isa" = "XCBuildConfiguration";
-			"name" = "Debug";
-			"buildSettings" = {
-				"SDKROOT" = "macosx";
-				"SWIFT_VERSION" = "5.0";
-				"ARCHS" = (
-					"arm64",
-					"x86_64",
-				);
-				"ONLY_ACTIVE_ARCH" = "YES";
-				"CODE_SIGN_INJECT_BASE_ENTITLEMENTS" = "YES";
-				"CLANG_ENABLE_MODULES" = "YES";
-				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
-				"ENABLE_TESTABILITY" = "YES";
-				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
-			};
-			"baseConfigurationReference" = "0B896B3BC9FE4AAF8A766888";
-		};
-		"27244DECA5C2413FB5620822" = {
-			"isa" = "XCBuildConfiguration";
-			"name" = "Release";
-			"buildSettings" = {
-				"SDKROOT" = "macosx";
-				"SWIFT_VERSION" = "5.0";
-				"ARCHS" = (
-					"arm64",
-					"x86_64",
-				);
-				"ONLY_ACTIVE_ARCH" = "NO";
-				"CODE_SIGN_INJECT_BASE_ENTITLEMENTS" = "NO";
-				"CLANG_ENABLE_MODULES" = "YES";
-				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
-			};
-			"baseConfigurationReference" = "0B896B3BC9FE4AAF8A766888";
-		};
-		"FEB8DF8A4FEB408A1E623AFC" = {
-			"isa" = "XCConfigurationList";
-			"buildConfigurations" = (
-				"958E10D65D07B74203DEC1C3",
-				"27244DECA5C2413FB5620822",
-			);
-			"defaultConfigurationIsVisible" = 0;
-			"defaultConfigurationName" = "Release";
-		};
-		"69707CE05A56314832F4DCA8" = {
-			"isa" = "PBXProject";
-			"mainGroup" = "30AB0930BEB34D3DC0DCFFA8";
-			"productRefGroup" = "502C742EE7CD6A049C21A8C7";
-			"projectDirPath" = "";
-			"projectRoot" = "";
-			"developmentRegion" = "en";
-			"knownRegions" = (
-				"en",
-				"zh-Hans",
-				"Base",
-			);
-			"compatibilityVersion" = "Xcode 14.0";
-			"packageReferences" = (
-				"698A8318FD4032C021BB46DD",
-			);
-			"targets" = (
-				"08D99AD504C05BF8A7F3B4BF",
-				"7CA24D0B4F7CF278DE59DA16",
-				"863759DD457580EE50D66BCE",
-				"454CC38BACC2FA83B17D9DE2",
-			);
-			"buildConfigurationList" = "FEB8DF8A4FEB408A1E623AFC";
-			"attributes" = {
-				"BuildIndependentTargetsInParallel" = "YES";
-				"LastUpgradeCheck" = "1600";
-				"TargetAttributes" = {
-					"863759DD457580EE50D66BCE" = {
-						"TestTargetID" = "08D99AD504C05BF8A7F3B4BF";
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		69707CE05A56314832F4DCA8 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					454CC38BACC2FA83B17D9DE2 = {
+						TestTargetID = 08D99AD504C05BF8A7F3B4BF;
 					};
-					"454CC38BACC2FA83B17D9DE2" = {
-						"TestTargetID" = "08D99AD504C05BF8A7F3B4BF";
+					863759DD457580EE50D66BCE = {
+						TestTargetID = 08D99AD504C05BF8A7F3B4BF;
 					};
 				};
 			};
+			buildConfigurationList = FEB8DF8A4FEB408A1E623AFC /* Build configuration list for PBXProject "Peblo" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				"zh-Hans",
+				Base,
+			);
+			mainGroup = 30AB0930BEB34D3DC0DCFFA8;
+			packageReferences = (
+				698A8318FD4032C021BB46DD /* XCLocalSwiftPackageReference "PebloCore" */,
+			);
+			productRefGroup = 502C742EE7CD6A049C21A8C7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				08D99AD504C05BF8A7F3B4BF /* Peblo */,
+				7CA24D0B4F7CF278DE59DA16 /* PebloQuickLook */,
+				863759DD457580EE50D66BCE /* PebloTests */,
+				454CC38BACC2FA83B17D9DE2 /* PebloUITests */,
+			);
 		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5106FB90DB8FA8A9C4B84BDA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9B4761EE49F35E61425DD376 /* Peblo/Resources/WebApp in Resources */,
+				A3539F93B114A209E8AD187A /* Peblo/Resources/PrivacyInfo.xcprivacy in Resources */,
+				4692CA99274BA63CC1AD2546 /* Peblo/Resources/LICENSE in Resources */,
+				31BB91F99F1034277EDB2E51 /* Peblo/Resources/THIRD_PARTY_NOTICES.txt in Resources */,
+				C538D1CDE6FAC61813F0B25F /* Peblo/Resources/Assets.xcassets in Resources */,
+				D03E613BC1E98E133020DF2B /* Peblo/Resources/en.lproj in Resources */,
+				A9D46FBBAB643C92A421A2FD /* Peblo/Resources/zh-Hans.lproj in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		996006CC3DE2ED3A852320F0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				001DD64204444D841A7DE573 /* ../fixtures/01-gfm-basics.md in Resources */,
+				65EC6959B2A4AF358D137C0E /* ../fixtures/02-diagrams-all.md in Resources */,
+				093F75C5F1A57CF65E79886D /* ../fixtures/03-math-latex.md in Resources */,
+				B77A8B4E1AFA3BF52BD8A579 /* ../fixtures/04-local-assets in Resources */,
+				ABC93D0F9E63333E16CC56AB /* ../fixtures/05-slidev-deck.md in Resources */,
+				9D3ECFCA9EC24970697449A9 /* ../fixtures/06-xss-security.md in Resources */,
+				9317470C7532A22392AC2ACB /* ../fixtures/07-large-5mb.md in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		99E9E3AF3A0AF533A4D47AD0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DEC2138B452F8B6CD3A23F90 /* ../fixtures in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C4BEA30136501B3EE9F426DA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				68D7364F52D444B0DA11C89F /* PebloQuickLook/Resources/QuickLook in Resources */,
+				8C259BE43A9B90ADCBB8882A /* PebloQuickLook/Resources/PrivacyInfo.xcprivacy in Resources */,
+				D56E77635B3578BDADBA8817 /* PebloQuickLook/Resources/LICENSE in Resources */,
+				A7F2B5FBEE3235B6E0C769CD /* PebloQuickLook/Resources/THIRD_PARTY_NOTICES.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		23BB56F6288EBCB4D456875C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2FADFE880E231B6F236523E8 /* PebloTests/QuickLookTests.swift in Sources */,
+				F3E84E6F64FB33346C042B03 /* PebloTests/ReaderTests.swift in Sources */,
+				51A791271082477DB35100E6 /* PebloQuickLook/QuickLookRenderer.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9D7B9D490F0207338747A0FD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				782C34FF80F4D37939081B99 /* Peblo/App/AppDelegate.swift in Sources */,
+				4A836430AA41803F55F7F281 /* Peblo/App/ExportCoordinator.swift in Sources */,
+				4C5D502C6E94B586D493923E /* Peblo/App/Preferences.swift in Sources */,
+				16EB63F7A8480335A3F9B4CB /* Peblo/App/ReaderTab.swift in Sources */,
+				C2567EBD5445F241C7921903 /* Peblo/App/WindowManager.swift in Sources */,
+				F8C3DDA80DD66DBB2A4D46B2 /* Peblo/App/WindowSession.swift in Sources */,
+				A7F9815CA7A210F513060F22 /* Peblo/PebloApp.swift in Sources */,
+				74EBAE8B53745DED4F378157 /* Peblo/Views/MainWindowView.swift in Sources */,
+				161668573923050B8735D214 /* Peblo/Views/ReaderToolbar.swift in Sources */,
+				E278CD65803E7290E115149F /* Peblo/Views/Settings/SettingsView.swift in Sources */,
+				CDA7B632167537E805F8FC05 /* Peblo/WebView/MarkdownWebView.swift in Sources */,
+				70A1B1FBF55264A9DA88720C /* Peblo/WebView/SchemeHandlers.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C1B1CDE6A26721E737FCFB5A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6195AF416A301D621206CC38 /* PebloQuickLook/PreviewProvider.swift in Sources */,
+				B3661B52EE97297DA04F972C /* PebloQuickLook/QuickLookRenderer.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F5420289B58AB1C78212685B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB7403F993E218C2863DED32 /* PebloUITests/LaunchTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		27FB285BB6F3A2ADC03FE2B5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 08D99AD504C05BF8A7F3B4BF /* Peblo */;
+			targetProxy = F4444F505FCF5704DCC8EBC2 /* PBXContainerItemProxy */;
+		};
+		7C2FE136868C674128C2271E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 08D99AD504C05BF8A7F3B4BF /* Peblo */;
+			targetProxy = 83650371919F3B3F55E4C8FA /* PBXContainerItemProxy */;
+		};
+		801E9FF051CCB16846D3DF50 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7CA24D0B4F7CF278DE59DA16 /* PebloQuickLook */;
+			targetProxy = 0C20A1659CE4B2AE4EF9D88E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		17C04B7D719F45871CFB8137 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGN_ENTITLEMENTS = Peblo/Peblo.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "3rd Party Mac Developer Application";
+				CODE_SIGN_STYLE = Manual;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = F49XYCFMT7;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Peblo/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PEBLO_BUNDLE_ID_PREFIX)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "Peblo - Markdown Viewer";
+			};
+			name = Release;
+		};
+		1E55C6629C06C90B0507B701 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				DEAD_CODE_STRIPPING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PEBLO_BUNDLE_ID_PREFIX).UITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TEST_TARGET_NAME = Peblo;
+			};
+			name = Debug;
+		};
+		27244DECA5C2413FB5620822 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0B896B3BC9FE4AAF8A766888 /* Config/Base.xcconfig */;
+			buildSettings = {
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = YES;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		537CA65D8E916CEDC95B2650 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				DEAD_CODE_STRIPPING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PEBLO_BUNDLE_ID_PREFIX).Tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Peblo.app/Contents/MacOS/Peblo";
+			};
+			name = Release;
+		};
+		6DE93103B3572328C1422A73 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGN_ENTITLEMENTS = PebloQuickLook/PebloQuickLook.entitlements;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = PebloQuickLook/Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PEBLO_BUNDLE_ID_PREFIX).QuickLook";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "$(PEBLO_QUICKLOOK_PROFILE)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		8852FB810EA3EB28F94DB249 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				DEAD_CODE_STRIPPING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PEBLO_BUNDLE_ID_PREFIX).UITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TEST_TARGET_NAME = Peblo;
+			};
+			name = Release;
+		};
+		935FE8ACF6E71510EEE7B72E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGN_ENTITLEMENTS = Peblo/Peblo.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "3rd Party Mac Developer Application";
+				CODE_SIGN_STYLE = Manual;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = F49XYCFMT7;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Peblo/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PEBLO_BUNDLE_ID_PREFIX)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "Peblo - Markdown Viewer";
+			};
+			name = Debug;
+		};
+		958E10D65D07B74203DEC1C3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0B896B3BC9FE4AAF8A766888 /* Config/Base.xcconfig */;
+			buildSettings = {
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = YES;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D6DF075349109902E387F2EF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				DEAD_CODE_STRIPPING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PEBLO_BUNDLE_ID_PREFIX).Tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Peblo.app/Contents/MacOS/Peblo";
+			};
+			name = Debug;
+		};
+		F137C6E1973E2571AA9E0A51 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGN_ENTITLEMENTS = PebloQuickLook/PebloQuickLook.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = "";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = PebloQuickLook/Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PEBLO_BUNDLE_ID_PREFIX).QuickLook";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "$(PEBLO_QUICKLOOK_PROFILE)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5EA4258C6E998C3C83C1FCD7 /* Build configuration list for PBXNativeTarget "Peblo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				935FE8ACF6E71510EEE7B72E /* Debug */,
+				17C04B7D719F45871CFB8137 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AF94841D1EF93D9FDB0512BF /* Build configuration list for PBXNativeTarget "PebloUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1E55C6629C06C90B0507B701 /* Debug */,
+				8852FB810EA3EB28F94DB249 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CF230AD748768A98E4A92E72 /* Build configuration list for PBXNativeTarget "PebloTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D6DF075349109902E387F2EF /* Debug */,
+				537CA65D8E916CEDC95B2650 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EEC6B56CDCC11C8997544BD3 /* Build configuration list for PBXNativeTarget "PebloQuickLook" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6DE93103B3572328C1422A73 /* Debug */,
+				F137C6E1973E2571AA9E0A51 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FEB8DF8A4FEB408A1E623AFC /* Build configuration list for PBXProject "Peblo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				958E10D65D07B74203DEC1C3 /* Debug */,
+				27244DECA5C2413FB5620822 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		698A8318FD4032C021BB46DD /* XCLocalSwiftPackageReference "PebloCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = PebloCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		218C1E7BF1DA142E182B89E1 /* PebloCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 698A8318FD4032C021BB46DD /* XCLocalSwiftPackageReference "PebloCore" */;
+			productName = PebloCore;
+		};
+		D764E1AD1185D3236C6131A7 /* PebloCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 698A8318FD4032C021BB46DD /* XCLocalSwiftPackageReference "PebloCore" */;
+			productName = PebloCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
-	"rootObject" = "69707CE05A56314832F4DCA8";
+	rootObject = 69707CE05A56314832F4DCA8 /* Project object */;
 }
