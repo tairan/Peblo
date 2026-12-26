@@ -51,6 +51,8 @@ xcrun swift scripts/peblo-registrations.swift plan --scope archive --path "$arch
 
 The DMG exit handler retains the temporary directory if it cannot verify unregistration. Retry `apply --scope temporary --path "$work"` with the exact reported directory before disposing of it. Both packagers preserve an earlier build failure. A cleanup failure also stops an otherwise successful job. Check the job result before using an existing package.
 
+On a fresh Mac, Xcode can register a temporary Release build as the default Markdown handler. When `GITHUB_ACTIONS=true` and `RUNNER_ENVIRONMENT=github-hosted`, the packagers put DMG staging and MAS DerivedData in separate directories under [`RUNNER_TEMP`](https://docs.github.com/en/actions/reference/workflows-and-actions/variables). The [job's disposable VM](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job) owns these files and registrations until teardown. A missing or invalid temporary directory stops the build. Workstations and self-hosted runners keep the scoped cleanup above.
+
 Missing historical paths are diagnostic only. Xcode can move the MAS intermediate into the archive before returning. The packaging command can unregister that exact missing intermediate when the workspace and Xcode registration ledger match. No archive files are removed.
 
 ## Verification and recovery

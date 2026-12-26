@@ -34,7 +34,8 @@ elif [[ $notarize == true ]]; then
 fi
 
 prepare_package
-work=$(mktemp -d "$output_dir/.dmg.XXXXXX")
+job_temp=$(package_job_temp)
+work=$(mktemp -d "${job_temp:-$output_dir}/.dmg.XXXXXX")
 finish_dmg() {
     local status=$?
     trap - EXIT
@@ -46,7 +47,7 @@ finish_dmg() {
     fi
     exit "$status"
 }
-trap finish_dmg EXIT
+if [[ -z $job_temp ]]; then trap finish_dmg EXIT; fi
 case $mode in
     adhoc) signing=("${adhoc[@]}") ;;
     development)

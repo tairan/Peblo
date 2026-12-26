@@ -134,6 +134,11 @@ func exercise(_ home: String) throws {
     let transient = temp + "/dd/Build/Products/Release/Peblo.app"
     try bundle(transient, product)
     fake.state.apps[transient] = product
+    fake.state.markdown.insert(transient)
+    fake.state.defaultApp = transient
+    expect(try run("apply", "temporary", ["--path", temp]).exitCode == 4 && !fake.removed.contains(transient),
+           "temporary default stays registered")
+    fake.state.defaultApp = installed
     expect(try run("apply", "temporary", ["--path", temp]).summary.changed == 1, "only package staging")
     expect(try run("apply", "temporary", ["--path", temp]).summary.changed == 0, "package repeated")
     let mas = root + "/build/mas-dd"

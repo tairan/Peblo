@@ -23,6 +23,16 @@ verify_package() {
     EXPECTED_VERSION="$version" EXPECTED_BUILD="$build_number" scripts/verify-mas-bundle.sh "$1"
 }
 
+# Xcode can make the first Release build the Markdown default on a fresh Mac.
+# A GitHub-hosted job owns its VM and temp directory. Leave both for job teardown.
+package_job_temp() {
+    if [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]; then
+        [[ ${RUNNER_TEMP:-} == /* && -d $RUNNER_TEMP ]] || fail 'Expected an absolute RUNNER_TEMP directory'
+        echo 'GitHub-hosted runner will discard temporary builds and registrations at job end.' >&2
+        printf '%s\n' "$RUNNER_TEMP"
+    fi
+}
+
 # Only the package work directory is eligible. Keep the build's exit status on failure.
 unregister_package_products() {
     xcrun swift scripts/peblo-registrations.swift apply --scope temporary --path "$1"

@@ -11,7 +11,7 @@ Use `Peblo - Markdown Viewer` for the Name field in App Store Connect. The insta
 3. For development signing, add your Apple Developer account and an Apple Development certificate in Xcode Settings → Accounts. Copy `macOS/Config/Local.xcconfig.example` to `macOS/Config/Local.xcconfig` and replace `YOUR_TEAM_ID`. Xcode reads the optional local file for both configurations. Keep the local file out of Git.
 4. Run `make build-dev` or `make package-dmg-dev`. The scripts enable automatic signing and allow Xcode to update provisioning. Team selection uses `DEVELOPMENT_TEAM` from the environment, then the effective local project setting, then the organizational unit of a valid Apple Development identity. Set the team explicitly if your keychain contains identities for multiple teams. Your team must be able to provision the bundle IDs.
 
-The packagers unregister their temporary build products before discarding them. If registration cleanup fails, inspect the reported directory and follow the [cleanup guide](DEVELOPMENT_CLEANUP.md) before retrying. `make clean` preserves previously exported packages. Check the version and checksums from the current run before publishing.
+On workstations and self-hosted runners, the packagers unregister temporary build products before discarding them. GitHub-hosted macOS jobs leave temporary builds and registrations to runner teardown. If registration cleanup fails, inspect the reported directory and follow the [cleanup guide](DEVELOPMENT_CLEANUP.md) before retrying. `make clean` preserves previously exported packages. Check the version and checksums from the current run before publishing.
 
 ## Universal distribution
 

@@ -21,6 +21,8 @@ fi
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+# Bash 3.2 can continue after a false [[ ... ]] even with errexit enabled.
+fail_test() { echo "Registration test failed: $*" >&2; exit 1; }
 project="$work/项目 with spaces"
 mkdir -p "$project/scripts" "$project/macOS/Peblo.xcodeproj"
 cp Makefile "$project/"
@@ -37,12 +39,12 @@ xcrun swiftc -D PEBLO_REGISTRATION_TEST "$work/main.swift" -o "$work/fixture"
     echo keep > dist-packages/SHA256SUMS.txt
     touch build/dd/Build/generated web-engine/dist/generated
     make REGISTRATIONS=../fixture clean-plan
-    [[ -e build/dd/Build/generated && -e web-engine/dist/generated ]]
+    [[ -e build/dd/Build/generated && -e web-engine/dist/generated ]] || fail_test 'clean-plan removed outputs'
     make REGISTRATIONS=../fixture clean
     for protected in build/mas.abc123/Peblo.xcarchive/Info.plist build/unknown dist-packages/{Peblo.pkg,SHA256SUMS.txt}; do
         [[ -f $protected && $(cat "$protected") == keep ]] || { echo "Lost $protected" >&2; exit 1; }
     done
-    [[ ! -e build/dd && ! -e web-engine/dist ]]
+    [[ ! -e build/dd && ! -e web-engine/dist ]] || fail_test 'clean retained disposable outputs'
     make REGISTRATIONS=../fixture clean
 )
 
@@ -91,7 +93,11 @@ prepare_package() {
     xcode=(xcodebuild)
     adhoc=(stub)
 }
-xcodebuild() { return 31; }
+xcodebuild() {
+    [[ $1 == -derivedDataPath ]] || exit 91
+    echo "$2" >> "$PWD/build-paths"
+    return 31
+}
 xcrun() {
     [[ $1 == swift && $2 == scripts/peblo-registrations.swift && $3 == apply && $4 == --scope && $5 == temporary && $6 == --path ]] || exit 90
     echo "$7" >> "$PWD/calls"
@@ -100,18 +106,46 @@ xcrun() {
 STUB
 (
     cd "$project"
-    for FAIL_CLEANUP in 0 19; do
-        export FAIL_CLEANUP
-        status=0
-        scripts/package-dmg.sh --sign-mode adhoc 2>fixture.err || status=$?
-        [[ $status == 31 ]]
-        workdir=$(tail -1 calls)
-        [[ $workdir == "$PWD"/dist-packages/.dmg.?????? ]]
-        if [[ $FAIL_CLEANUP == 0 ]]; then [[ ! -d $workdir ]]; else [[ -d $workdir ]]; fi
-        status=0
-        scripts/package-mas.sh --dry-run 2>fixture.err || status=$?
-        [[ $status == 31 && $(tail -1 calls) == "$PWD/build/mas-dd" ]]
+    unset GITHUB_ACTIONS RUNNER_ENVIRONMENT RUNNER_TEMP
+    expect_build_failure() {
+        local status=0
+        "$@" 2>fixture.err || status=$?
+        [[ $status == 31 ]] || fail_test "$1 lost Xcode exit status (got $status)"
+    }
+    for environment in local self-hosted; do
+        if [[ $environment == self-hosted ]]; then
+            export GITHUB_ACTIONS=true RUNNER_ENVIRONMENT=self-hosted RUNNER_TEMP="$PWD/job temp"
+            mkdir "$RUNNER_TEMP"
+        fi
+        : > calls
+        for FAIL_CLEANUP in 0 19; do
+            export FAIL_CLEANUP
+            expect_build_failure scripts/package-dmg.sh --sign-mode adhoc
+            workdir=$(tail -1 calls)
+            [[ $workdir == "$PWD"/dist-packages/.dmg.?????? ]] || fail_test 'unexpected DMG cleanup path'
+            if [[ $FAIL_CLEANUP == 0 ]]; then
+                [[ ! -d $workdir ]] || fail_test 'DMG cleanup left work directory'
+            else
+                [[ -d $workdir ]] || fail_test 'deleted DMG work directory after cleanup failed'
+            fi
+            expect_build_failure scripts/package-mas.sh --dry-run
+            [[ $(tail -1 calls) == "$PWD/build/mas-dd" ]] || fail_test 'unexpected MAS cleanup path'
+        done
+        [[ $(wc -l < calls) -eq 4 ]] || fail_test "$environment cleanup count"
     done
-    [[ $(wc -l < calls) == 4 ]]
     echo 'Packaging failures preserved the Xcode exit status and bounded cleanup scope'
+
+    export RUNNER_ENVIRONMENT=github-hosted
+    : > calls
+    : > build-paths
+    expect_build_failure scripts/package-dmg.sh --sign-mode adhoc
+    [[ $(tail -1 build-paths) == "$RUNNER_TEMP"/.dmg.??????/dd ]] || fail_test 'hosted DMG outside runner temp'
+    expect_build_failure scripts/package-mas.sh --dry-run
+    [[ $(tail -1 build-paths) == "$RUNNER_TEMP"/mas-dd.?????? ]] || fail_test 'hosted MAS outside runner temp'
+    [[ ! -s calls ]] || fail_test 'unexpected registration changes on a disposable runner'
+    unset RUNNER_TEMP
+    status=0
+    scripts/package-dmg.sh --sign-mode adhoc 2>fixture.err || status=$?
+    [[ $status == 1 && $(wc -l < build-paths) -eq 2 ]] || fail_test 'missing RUNNER_TEMP must stop packaging'
+    echo 'Only GitHub-hosted jobs delegated temporary builds to the runner'
 )
