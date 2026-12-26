@@ -40,6 +40,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: make verify-app-icon
       - uses: ./.github/actions/setup-build
+      - run: make test-registrations
       - run: scripts/build-web.sh
       - run: swift test
         working-directory: macOS/PebloCore

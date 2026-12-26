@@ -159,7 +159,11 @@ final class ReaderTests: XCTestCase {
         try await tab.reader.webView.evaluateJavaScript(expression) as? Bool == true
     }
     func testHostedAppReceivesReadyAndRendersF01F02F03() async throws {
+        #if DEBUG
+        XCTAssertEqual(Bundle.main.bundleIdentifier, "com.chieworks.app.peblo.dev")
+        #else
         XCTAssertEqual(Bundle.main.bundleIdentifier, "com.chieworks.app.peblo")
+        #endif
         let task = try XCTUnwrap(SecTaskCreateFromSelf(nil))
         for entitlement in ["com.apple.security.app-sandbox", "com.apple.security.network.client"] {
             XCTAssertEqual(SecTaskCopyValueForEntitlement(task, entitlement as CFString, nil) as? Bool, true)

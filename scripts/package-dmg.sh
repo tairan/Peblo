@@ -35,7 +35,18 @@ fi
 
 prepare_package
 work=$(mktemp -d "$output_dir/.dmg.XXXXXX")
-trap 'rm -rf "$work"' EXIT
+finish_dmg() {
+    local status=$?
+    trap - EXIT
+    if unregister_package_products "$work"; then
+        rm -rf "$work" || { if ((status == 0)); then status=1; fi; }
+    else
+        echo "Registration cleanup failed. Retained $work" >&2
+        if ((status == 0)); then status=1; fi
+    fi
+    exit "$status"
+}
+trap finish_dmg EXIT
 case $mode in
     adhoc) signing=("${adhoc[@]}") ;;
     development)

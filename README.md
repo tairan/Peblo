@@ -39,7 +39,9 @@ make audit test-web test-native
 make test-ui   # Uses the unlocked macOS desktop
 ```
 
-`make build` stages both offline web bundles and builds an ad-hoc signed Debug app in `build/dd/Build/Products/Debug`. For a local Apple Development signature, copy `macOS/Config/Local.xcconfig.example` to `macOS/Config/Local.xcconfig`, enter your team ID and run `make build-dev`. You can also open the generated project in Xcode after `make web`.
+`make build` stages both offline web bundles and builds Peblo Dev in `build/dd/Build/Products/Debug/Peblo.app`. Debug has its own sandbox and leaves Markdown handling to installed apps. Run `make build-integration` to test Finder and Quick Look. For a local Apple Development signature, copy `macOS/Config/Local.xcconfig.example` to `macOS/Config/Local.xcconfig`, enter your team ID and run `make build-dev`. You can also open the generated project in Xcode after `make web`.
+
+Use `make clean-plan` to preview cleanup, then `make clean` to unregister this project's builds and remove disposable outputs. Archives and distribution packages are preserved. See [development cleanup](docs/DEVELOPMENT_CLEANUP.md) for old worktrees, checks and recovery.
 
 `make package-dmg` creates a Universal DMG, ZIP and checksum manifest in `dist-packages/`. `make package-mas-dry-run` creates and verifies an application archive. Run `make help` for all targets. For notarization, App Store provisioning and the tag workflow, see the [release guide](docs/RELEASE_GUIDE.md).
 

@@ -22,3 +22,8 @@ prepare_package() {
 verify_package() {
     EXPECTED_VERSION="$version" EXPECTED_BUILD="$build_number" scripts/verify-mas-bundle.sh "$1"
 }
+
+# Only the package work directory is eligible. Keep the build's exit status on failure.
+unregister_package_products() {
+    xcrun swift scripts/peblo-registrations.swift apply --scope temporary --path "$1"
+}

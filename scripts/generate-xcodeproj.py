@@ -2,6 +2,7 @@
 """Generate the project and shared scheme with Python's standard library."""
 import hashlib
 import json
+import plistlib
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -86,7 +87,21 @@ for name, suffix, target_type, _, sources, web_dir in targets:
                           runOnlyForDeploymentPostprocessing=0, **extra))
 
     phase('PBXSourcesBuildPhase', [build_file(path, 'sourcecode.swift') for path in sources])
+    debug = {}
     if web_dir:
+        # Keep the offline renderer in Debug but opt out of system Markdown handling.
+        folder = project_dir.parent / name
+        info = plistlib.loads((folder / 'Info.plist').read_bytes())
+        if name == app:
+            info['CFBundleDisplayName'] = 'Peblo Dev'
+            for key in ('CFBundleDocumentTypes', 'UTImportedTypeDeclarations', 'UTExportedTypeDeclarations'):
+                del info[key]
+        else:
+            info['CFBundleDisplayName'] = 'Peblo Dev Quick Look'
+            attrs = info['NSExtension']['NSExtensionAttributes']
+            attrs['QLSupportedContentTypes'] = ['com.chieworks.app.peblo.dev.preview']
+        (folder / 'DevInfo.plist').write_bytes(plistlib.dumps(info, sort_keys=False))
+        debug['INFOPLIST_FILE'] = f'{name}/$(PEBLO_DEBUG_PLIST)'
         product = add('XCSwiftPackageProductDependency', name, package=package, productName='PebloCore')
         packages.append(product)
         frameworks.append(add('PBXBuildFile', name + '/core', productRef=product))
@@ -124,7 +139,7 @@ for name, suffix, target_type, _, sources, web_dir in targets:
         phase('PBXCopyFilesBuildPhase', [embedded], dstPath='', dstSubfolderSpec=13, name='Embed App Extensions')
     add('PBXNativeTarget', name, name=name, productName=name, productReference=products[name],
         productType='com.apple.product-type.' + target_type, dependencies=dependencies, buildPhases=phases,
-        buildRules=[], packageProductDependencies=packages, buildConfigurationList=settings(name, config))
+        buildRules=[], packageProductDependencies=packages, buildConfigurationList=settings(name, config, debug))
 
 groups = [add('PBXGroup', name, name=name, sourceTree='<group>',
               children=[ref for path, ref in files.items() if path.startswith(name + '/')])
