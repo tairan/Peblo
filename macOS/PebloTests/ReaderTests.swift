@@ -140,15 +140,20 @@ final class ReaderTests: XCTestCase {
     private func withReader(notes: AnnotationStore? = nil, _ body: (ReaderTab) async throws -> Void) async throws {
         let suite = "Peblo.tests." + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
-        defer { defaults.removePersistentDomain(forName: suite) }
         let support = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
-        defer { try? FileManager.default.removeItem(at: support) }
         let tab = ReaderTab(
             vault: SandboxVault(defaults: defaults), preferences: Preferences(defaults: defaults),
             notes: notes ?? AnnotationStore(baseDirectory: support))
         let window = ReaderWindow(tab: tab)
+        // Let XCTest record the original failure before closing the window and removing test data.
+        addTeardownBlock { @MainActor () async throws in
+            window.close()
+            defaults.removePersistentDomain(forName: suite)
+            if FileManager.default.fileExists(atPath: support.path) {
+                try FileManager.default.removeItem(at: support)
+            }
+        }
         window.makeKeyAndOrderFront(nil)
-        defer { window.close() }
         try await waitFor("ready from \(MarkdownWebViewCoordinator.entry), error \(tab.error ?? "none")") {
             tab.reader.ready
         }
@@ -159,7 +164,11 @@ final class ReaderTests: XCTestCase {
         try await tab.reader.webView.evaluateJavaScript(expression) as? Bool == true
     }
     func testHostedAppReceivesReadyAndRendersF01F02F03() async throws {
+        #if DEBUG
+        XCTAssertEqual(Bundle.main.bundleIdentifier, "com.chieworks.app.peblo.dev")
+        #else
         XCTAssertEqual(Bundle.main.bundleIdentifier, "com.chieworks.app.peblo")
+        #endif
         let task = try XCTUnwrap(SecTaskCreateFromSelf(nil))
         for entitlement in ["com.apple.security.app-sandbox", "com.apple.security.network.client"] {
             XCTAssertEqual(SecTaskCopyValueForEntitlement(task, entitlement as CFString, nil) as? Bool, true)
@@ -467,7 +476,7 @@ final class ReaderTests: XCTestCase {
         try await withReader { tab in
             // Isolate the installed engine rule from CSP and the navigation delegate.
             let probe = WKWebView(frame: .zero, configuration: tab.reader.webView.configuration)
-            let delegate = BlockProbe()
+            let delegate = NavigationProbe()
             probe.navigationDelegate = delegate
             probe.load(URLRequest(url: URL(string: "https://127.0.0.1:49151/offline-probe")!))
             try await waitFor("content blocker rejection") { delegate.error != nil }
@@ -495,11 +504,17 @@ final class ReaderTests: XCTestCase {
         try await withReader { tab in
             for (config, width) in [(WKWebViewConfiguration(), 192), (tab.reader.webView.configuration, 0)] {
                 let probe = WKWebView(frame: .zero, configuration: config)
-                probe.load(
+                let delegate = NavigationProbe()
+                probe.navigationDelegate = delegate
+                let navigation = probe.load(
                     data, mimeType: "application/x-webarchive", characterEncodingName: "UTF-8",
                     baseURL: FileManager.default.temporaryDirectory)
+                _ = try XCTUnwrap(navigation)
                 try await waitFor("archived image load, expected width \(width)", timeout: 3) {
-                    try await probe.evaluateJavaScript(
+                    // Loading a WebArchive can swap WebContent processes. Only query the finished page.
+                    if let error = delegate.error { throw error }
+                    guard delegate.finished else { return false }
+                    return try await probe.evaluateJavaScript(
                         "document.readyState === 'complete' && document.images.length === 1 && document.images[0].complete"
                     ) as? Bool == true
                 }
@@ -712,9 +727,20 @@ private final class SchemeProbe: NSObject, WKURLSchemeTask {
     func didFinish() { finished = true }
     func didFailWithError(_ error: Error) { finished = true }
 }
-private final class BlockProbe: NSObject, WKNavigationDelegate {
-    var error: NSError?
+@MainActor
+private final class NavigationProbe: NSObject, WKNavigationDelegate {
+    private(set) var finished = false
+    private(set) var error: NSError?
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        finished = true
+    }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         self.error = error as NSError
+    }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        self.error = error as NSError
+    }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        error = WKError(.webContentProcessTerminated) as NSError
     }
 }

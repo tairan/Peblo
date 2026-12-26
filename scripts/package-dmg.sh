@@ -34,8 +34,20 @@ elif [[ $notarize == true ]]; then
 fi
 
 prepare_package
-work=$(mktemp -d "$output_dir/.dmg.XXXXXX")
-trap 'rm -rf "$work"' EXIT
+job_temp=$(package_job_temp)
+work=$(mktemp -d "${job_temp:-$output_dir}/.dmg.XXXXXX")
+finish_dmg() {
+    local status=$?
+    trap - EXIT
+    if unregister_package_products "$work"; then
+        rm -rf "$work" || { if ((status == 0)); then status=1; fi; }
+    else
+        echo "Registration cleanup failed. Retained $work" >&2
+        if ((status == 0)); then status=1; fi
+    fi
+    exit "$status"
+}
+if [[ -z $job_temp ]]; then trap finish_dmg EXIT; fi
 case $mode in
     adhoc) signing=("${adhoc[@]}") ;;
     development)

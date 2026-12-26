@@ -7,9 +7,11 @@ Use `Peblo - Markdown Viewer` for the Name field in App Store Connect. The insta
 ## Local builds
 
 1. Select a full Xcode installation and install Node 24, pnpm 12.26.0 and Python 3.9 or newer. CI and the GitHub Release build select Xcode 16.4 on `macos-15`. The store upload job uses Xcode 26.3 for its distribution SDK.
-2. Run `make bootstrap` to install the frozen dependencies, WebKit browser and generated fixture. `make build` signs the Debug app ad hoc. `make web` stages the web assets before opening `macOS/Peblo.xcodeproj` directly.
+2. Run `make bootstrap` to install the frozen dependencies, WebKit browser and generated fixture. `make build` signs the Debug app ad hoc. Debug uses `com.chieworks.app.peblo.dev` and `com.chieworks.app.peblo.dev.QuickLook`. Use `make build-integration` for Finder tests and a Release package for distribution acceptance. `make web` stages the web assets before opening `macOS/Peblo.xcodeproj` directly.
 3. For development signing, add your Apple Developer account and an Apple Development certificate in Xcode Settings → Accounts. Copy `macOS/Config/Local.xcconfig.example` to `macOS/Config/Local.xcconfig` and replace `YOUR_TEAM_ID`. Xcode reads the optional local file for both configurations. Keep the local file out of Git.
 4. Run `make build-dev` or `make package-dmg-dev`. The scripts enable automatic signing and allow Xcode to update provisioning. Team selection uses `DEVELOPMENT_TEAM` from the environment, then the effective local project setting, then the organizational unit of a valid Apple Development identity. Set the team explicitly if your keychain contains identities for multiple teams. Your team must be able to provision the bundle IDs.
+
+On workstations and self-hosted runners, the packagers unregister temporary build products before discarding them. GitHub-hosted macOS jobs leave temporary builds and registrations to runner teardown. If registration cleanup fails, inspect the reported directory and follow the [cleanup guide](DEVELOPMENT_CLEANUP.md) before retrying. `make clean` preserves previously exported packages. Check the version and checksums from the current run before publishing.
 
 ## Universal distribution
 

@@ -28,6 +28,9 @@ if [[ $upload == true ]]; then
     [[ -r $ASC_KEY_PATH ]] || fail 'Unreadable App Store Connect API key'
 fi
 prepare_package
+job_temp=$(package_job_temp)
+derived_data="$PWD/build/mas-dd"
+if [[ -n $job_temp ]]; then derived_data=$(mktemp -d "$job_temp/mas-dd.XXXXXX"); fi
 work=$(mktemp -d "$PWD/build/mas.XXXXXX")
 archive="$work/Peblo.xcarchive"
 if [[ $dry_run == true ]]; then
@@ -36,7 +39,12 @@ else
     signing=(-xcconfig macOS/Config/AppStore.xcconfig "DEVELOPMENT_TEAM=$team"
         "PEBLO_APP_PROFILE=$MAS_APP_PROFILE" "PEBLO_QUICKLOOK_PROFILE=$MAS_QUICKLOOK_PROFILE")
 fi
-"${xcode[@]}" -derivedDataPath "$PWD/build/mas-dd" -archivePath "$archive" "${signing[@]}" archive
+archive_status=0
+"${xcode[@]}" -derivedDataPath "$derived_data" -archivePath "$archive" "${signing[@]}" archive || archive_status=$?
+if [[ -z $job_temp ]]; then
+    unregister_package_products "$derived_data" || { if ((archive_status == 0)); then archive_status=1; fi; }
+fi
+if ((archive_status != 0)); then exit "$archive_status"; fi
 app_path=$(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:ApplicationPath' "$archive/Info.plist")
 [[ $app_path == Applications/Peblo.app ]] || fail 'Expected a single application archive'
 verify_package "$archive/Products/$app_path"
