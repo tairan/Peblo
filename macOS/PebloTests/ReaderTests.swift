@@ -355,10 +355,58 @@ final class ReaderTests: XCTestCase {
             let field = NSTextField(string: "")
             let editor = NSTextView()
             editor.string = "edition"
+            _ = try await tab.reader.webView.evaluateJavaScript("""
+                (() => {
+                    const bridge = window.__PEBLO__, dispatch = bridge.dispatch;
+                    window.findProbe = [];
+                    bridge.dispatch = function(message) {
+                        if (message.type === 'search') {
+                            const {action, query, caseSensitive} = message.payload;
+                            window.findProbe.push({action, edition: query === 'edition', caseSensitive});
+                        }
+                        return dispatch.call(this, message);
+                    };
+                })()
+                """)
+            let receive = tab.reader.receive
+            tab.reader.receive = { event in
+                if case .searchResult(let result) = event {
+                    print("Find response", result.current, result.total)
+                }
+                receive?(event)
+            }
             delegate.controlTextDidChange(Notification(
                 name: NSControl.textDidChangeNotification, object: field, userInfo: ["NSFieldEditor": editor]))
             XCTAssertEqual(tab.query, "edition")
-            try await waitFor("first edition match") { tab.matches == SearchResult(current: 1, total: 4) }
+            do {
+                try await waitFor("first edition match") { tab.matches == SearchResult(current: 1, total: 4) }
+            } catch {
+                print("Find model", tab.matches, "error", tab.error ?? "none")
+                let stats = try await tab.reader.webView.evaluateJavaScript("""
+                    (() => {
+                        const main = document.querySelector('main');
+                        const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+                        let content = '';
+                        for (let n; n = walker.nextNode();) {
+                            if (!n.parentElement.closest('button,svg,math,style,.katex-html,.diagram-block,[hidden]'))
+                                content += n.data;
+                        }
+                        const counts = s => ['gi', 'giu', 'gu', 'g'].map(f =>
+                            [...s.matchAll(new RegExp('edition', f))].length);
+                        return JSON.stringify({
+                            sent: window.findProbe,
+                            marks: main.querySelectorAll('mark.pb-search-hit').length,
+                            rendered: main.querySelectorAll('pre.shiki').length,
+                            total: main.textContent.length, filtered: content.length,
+                            plain: content.toLowerCase().split('edition').length - 1,
+                            counts: counts(content), sample: counts('📖 editions Edition edition edition'),
+                            ascii: counts('editions Edition edition edition')
+                        });
+                    })()
+                    """)
+                print("Find fixture", stats as? String ?? "missing")
+                throw error
+            }
             tab.search(.next)
             try await waitFor("next edition match") { tab.matches == SearchResult(current: 2, total: 4) }
 
