@@ -347,6 +347,18 @@ final class ReaderTests: XCTestCase {
         XCTAssertTrue(manager.current === second, "Settings should preserve the selected reader as the New Tab target")
         panel.performClose(nil)
     }
+    func testHandbookSearchAfterEmojiHighlightsAndAdvances() async throws {
+        try await withReader { tab in
+            tab.openSelected(fixture("01-gfm-basics.md"))
+            try await waitFor("handbook outline") { !tab.toc.isEmpty }
+            tab.query = "edition"
+            try await waitFor("first edition match") { tab.matches == SearchResult(current: 1, total: 4) }
+            let highlighted = try await dom(tab, "document.querySelectorAll('main mark.pb-search-hit').length === 4")
+            XCTAssertTrue(highlighted)
+            tab.search(.next)
+            try await waitFor("next edition match") { tab.matches == SearchResult(current: 2, total: 4) }
+        }
+    }
     func testRelativeLinkAuthorizationHistorySearchAndViewModes() async throws {
         let root = fixture("04-local-assets")
         try await withReader { tab in

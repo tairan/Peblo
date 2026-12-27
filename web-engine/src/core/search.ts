@@ -1,5 +1,17 @@
 import type { Search, Transport } from './bridge';
 import { textNodes, unwrap } from './text';
+
+function literalPattern(query: string, caseSensitive: boolean) {
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (caseSensitive) return new RegExp(escaped, 'gu');
+  if (/[^\x00-\x7f]/.test(query)) return new RegExp(escaped, 'giu');
+
+  // WKWebView can skip ASCII matches after emoji with /iu. Preserve the two
+  // non-ASCII characters that Unicode simple case folding maps to ASCII.
+  const ascii = escaped.replace(/[kK]/g, '[k\u212A]').replace(/[sS]/g, '[s\u017F]');
+  return new RegExp(ascii, 'gi');
+}
+
 export class ReaderSearch {
   private hits: HTMLElement[][] = [];
   private current = -1;
@@ -29,11 +41,7 @@ export class ReaderSearch {
       this.sensitive = caseSensitive;
       const nodes = textNodes(this.root),
         content = nodes.map((n) => n.data).join('');
-      const pattern = new RegExp(
-        query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
-        caseSensitive ? 'gu' : 'giu',
-      );
-      const matches = [...content.matchAll(pattern)];
+      const matches = [...content.matchAll(literalPattern(query, caseSensitive))];
       this.hits = matches.map(() => []);
       let offset = 0,
         index = 0;
