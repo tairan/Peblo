@@ -208,13 +208,16 @@ private struct SearchBar: View {
             radius: 3)
     }
 }
-private struct FindField: NSViewRepresentable {
+struct FindField: NSViewRepresentable {
     let tab: ReaderTab
     final class Delegate: NSObject, NSTextFieldDelegate {
         let tab: ReaderTab
         init(_ tab: ReaderTab) { self.tab = tab }
         func controlTextDidChange(_ obj: Notification) {
-            if let field = obj.object as? NSTextField { tab.query = field.stringValue }
+            guard let field = obj.object as? NSTextField else { return }
+            // While editing, AppKit's field editor can be ahead of the control's committed value.
+            let editor = obj.userInfo?["NSFieldEditor"] as? NSText
+            tab.query = editor?.string ?? field.stringValue
         }
         func control(_ control: NSControl, textView: NSTextView, doCommandBy command: Selector) -> Bool {
             if command == #selector(NSResponder.cancelOperation(_:)) {

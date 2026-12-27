@@ -347,6 +347,26 @@ final class ReaderTests: XCTestCase {
         XCTAssertTrue(manager.current === second, "Settings should preserve the selected reader as the New Tab target")
         panel.performClose(nil)
     }
+    func testFindUsesUncommittedEditorTextAndAdvancesToNextMatch() async throws {
+        try await withReader { tab in
+            tab.openSelected(fixture("01-gfm-basics.md"))
+            try await waitFor("handbook outline") { !tab.toc.isEmpty }
+            let delegate = FindField(tab: tab).makeCoordinator()
+            let field = NSTextField(string: "")
+            let editor = NSTextView()
+            editor.string = "edition"
+            delegate.controlTextDidChange(Notification(
+                name: NSControl.textDidChangeNotification, object: field, userInfo: ["NSFieldEditor": editor]))
+            XCTAssertEqual(tab.query, "edition")
+            try await waitFor("first edition match") { tab.matches == SearchResult(current: 1, total: 4) }
+            tab.search(.next)
+            try await waitFor("next edition match") { tab.matches == SearchResult(current: 2, total: 4) }
+
+            field.stringValue = "handbook"
+            delegate.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification, object: field))
+            XCTAssertEqual(tab.query, "handbook")
+        }
+    }
     func testRelativeLinkAuthorizationHistorySearchAndViewModes() async throws {
         let root = fixture("04-local-assets")
         try await withReader { tab in
