@@ -1,4 +1,4 @@
-MARKETING_VERSION = 0.1.0
+MARKETING_VERSION = 0.1.1
 CURRENT_PROJECT_VERSION = 1
 PEBLO_BUNDLE_ID_PREFIX = com.chieworks.app.peblo
 PEBLO_BUNDLE_ID_PREFIX[config=Debug] = com.chieworks.app.peblo.dev

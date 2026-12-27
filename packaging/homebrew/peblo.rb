@@ -1,5 +1,5 @@
 cask "peblo" do
-  version "0.1.0"
+  version "0.1.1"
   sha256 :no_check # DMGs are signed per build. SHA256SUMS.txt accompanies each release.
 
   url "https://github.com/tairan/peblo/releases/download/v#{version}/Peblo-#{version}-universal.dmg"
