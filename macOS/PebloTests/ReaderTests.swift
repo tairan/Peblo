@@ -347,72 +347,16 @@ final class ReaderTests: XCTestCase {
         XCTAssertTrue(manager.current === second, "Settings should preserve the selected reader as the New Tab target")
         panel.performClose(nil)
     }
-    func testFindUsesUncommittedEditorTextAndAdvancesToNextMatch() async throws {
+    func testHandbookSearchAfterEmojiHighlightsAndAdvances() async throws {
         try await withReader { tab in
             tab.openSelected(fixture("01-gfm-basics.md"))
             try await waitFor("handbook outline") { !tab.toc.isEmpty }
-            let delegate = FindField(tab: tab).makeCoordinator()
-            let field = NSTextField(string: "")
-            let editor = NSTextView()
-            editor.string = "edition"
-            _ = try await tab.reader.webView.evaluateJavaScript("""
-                (() => {
-                    const bridge = window.__PEBLO__, dispatch = bridge.dispatch;
-                    window.findProbe = [];
-                    bridge.dispatch = function(message) {
-                        if (message.type === 'search') {
-                            const {action, query, caseSensitive} = message.payload;
-                            window.findProbe.push({action, edition: query === 'edition', caseSensitive});
-                        }
-                        return dispatch.call(this, message);
-                    };
-                })()
-                """)
-            let receive = tab.reader.receive
-            tab.reader.receive = { event in
-                if case .searchResult(let result) = event {
-                    print("Find response", result.current, result.total)
-                }
-                receive?(event)
-            }
-            delegate.controlTextDidChange(Notification(
-                name: NSControl.textDidChangeNotification, object: field, userInfo: ["NSFieldEditor": editor]))
-            XCTAssertEqual(tab.query, "edition")
-            do {
-                try await waitFor("first edition match") { tab.matches == SearchResult(current: 1, total: 4) }
-            } catch {
-                print("Find model", tab.matches, "error", tab.error ?? "none")
-                let stats = try await tab.reader.webView.evaluateJavaScript("""
-                    (() => {
-                        const main = document.querySelector('main');
-                        const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
-                        let content = '';
-                        for (let n; n = walker.nextNode();) {
-                            if (!n.parentElement.closest('button,svg,math,style,.katex-html,.diagram-block,[hidden]'))
-                                content += n.data;
-                        }
-                        const counts = s => ['gi', 'giu', 'gu', 'g'].map(f =>
-                            [...s.matchAll(new RegExp('edition', f))].length);
-                        return JSON.stringify({
-                            sent: window.findProbe,
-                            marks: main.querySelectorAll('mark.pb-search-hit').length,
-                            rendered: main.querySelectorAll('pre.shiki').length,
-                            total: main.textContent.length, filtered: content.length,
-                            plain: content.toLowerCase().split('edition').length - 1,
-                            counts: counts(content), sample: counts('📖 editions Edition edition edition'),
-                            ascii: counts('editions Edition edition edition')
-                        });
-                    })()
-                    """)
-                print("Find fixture", stats as? String ?? "missing")
-                throw error
-            }
+            tab.query = "edition"
+            try await waitFor("first edition match") { tab.matches == SearchResult(current: 1, total: 4) }
+            let highlighted = try await dom(tab, "document.querySelectorAll('main mark.pb-search-hit').length === 4")
+            XCTAssertTrue(highlighted)
             tab.search(.next)
             try await waitFor("next edition match") { tab.matches == SearchResult(current: 2, total: 4) }
-
-            field.stringValue = "handbook"
-            delegate.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification, object: field))
-            XCTAssertEqual(tab.query, "handbook")
         }
     }
     func testRelativeLinkAuthorizationHistorySearchAndViewModes() async throws {

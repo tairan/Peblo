@@ -4,6 +4,7 @@ import { parseDocument } from '../src/core/parser';
 import { sanitize } from '../src/core/sanitizer';
 import { installBridge, defaults, type Annotation } from '../src/core/bridge';
 import { toc } from '../src/core/toc';
+import { ReaderSearch } from '../src/core/search';
 import { locate, exportAnnotationsMarkdown } from '../src/features/remark';
 import { splitSlides } from '../src/features/slidev';
 import { diagramType } from '../src/core/markdown';
@@ -21,6 +22,19 @@ it('signals readiness and serializes typed native messages', async () => {
   expect(send).toHaveBeenCalledWith({ type: 'ready' });
   await window.__PEBLO__.dispatch({ type: 'reloadLocalAssets' });
   expect(dispatch).toHaveBeenCalledWith({ type: 'reloadLocalAssets' });
+});
+it('keeps literal search offsets and Unicode case folding after emoji', () => {
+  const root = document.createElement('main');
+  root.textContent = '📖 SK+ sk+ ſK+ skk École école';
+  const search = new ReaderSearch(root, vi.fn());
+  function highlights(query: string, caseSensitive = false) {
+    search.run({ query, caseSensitive, action: 'find' });
+    return [...root.querySelectorAll('mark.pb-search-hit')].map(mark => mark.textContent);
+  }
+  expect(highlights('sk+')).toEqual(['SK+', 'sk+', 'ſK+']);
+  expect(highlights('SK+', true)).toEqual(['SK+']);
+  expect(highlights('école')).toEqual(['École', 'école']);
+  expect(highlights('📖')).toEqual(['📖']);
 });
 describe('Markdown pipeline', () => {
   it('renders fixture metadata, heading hierarchy, tasks, notes and alerts', () => {
